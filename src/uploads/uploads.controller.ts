@@ -7,7 +7,8 @@ import { RolesGuard } from '../auth/roles.guard.js';
 import { MAX_FILE_SIZE, MAX_FILES } from './uploads.constants.js';
 import { UploadsService } from './uploads.service.js';
 import type { UploadedImage } from './uploaded-image.js';
-
+import { ApiBearerAuth } from '@nestjs/swagger';
+@ApiBearerAuth()
 @Controller('admin/uploads')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('admin')

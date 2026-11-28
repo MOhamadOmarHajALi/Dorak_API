@@ -4,17 +4,17 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { CreateProductDto, ListAdminProductsQuery, ListProductsQuery, UpdateProductDto } from './dto/products.dto.js';
 import { ProductsService } from './products.service.js';
-
+import { ApiBearerAuth } from '@nestjs/swagger';
 @Controller('products')
 export class PublicProductsController {
   constructor(private readonly products: ProductsService) {}
-
+  
   @Get()
   list(@Query() q: ListProductsQuery) { return this.products.listPublic(q); }
-
+  
   @Get(':id/alternatives')
   alternatives(@Param('id', ParseUUIDPipe) id: string) { return this.products.alternatives(id); }
-
+  
   @Get(':slug')
   detail(@Param('slug') slug: string) { return this.products.detailPublic(slug); }
 }
@@ -22,11 +22,12 @@ export class PublicProductsController {
 @Controller('box')
 export class BoxController {
   constructor(private readonly products: ProductsService) {}
-
+  
   @Get(':slug')
   box(@Param('slug') slug: string) { return this.products.box(slug); }
 }
 
+@ApiBearerAuth()
 @Controller('admin/products')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('admin')

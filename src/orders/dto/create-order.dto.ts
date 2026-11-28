@@ -1,7 +1,7 @@
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize, ArrayMinSize, Equals, IsArray, IsBoolean, IsDateString, IsEnum, IsIn,
-  IsOptional, IsString, IsUUID, MaxLength, MinLength, ValidateNested,
+  IsOptional, IsString, IsUUID, MaxLength, MinLength, ValidateIf, ValidateNested,
 } from 'class-validator';
 import { Governorate, OrderStatus, OrderType } from '../../generated/prisma/client.js';
 import { MAX_CART_ITEMS } from '../orders.constants.js';
@@ -49,4 +49,11 @@ export class ListAdminOrdersQuery extends PaginationDto {
 
 export class UpdateOrderStatusDto {
   @IsEnum(OrderStatus) status: OrderStatus;
+}
+export class PostRentalPurchaseDto {
+  @IsIn(['package', 'game']) scope: 'package' | 'game';
+
+  @ValidateIf((o) => o.scope === 'game')
+  @IsUUID('4')
+  packageGameId?: string;
 }

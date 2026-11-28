@@ -4,6 +4,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { CreateCategoryDto, ListCategoriesQuery, UpdateCategoryDto } from './dto/create-category.dto.js';
 import { CategoriesService } from './categories.service.js';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 @Controller('categories')
 export class PublicCategoriesController {
@@ -12,7 +13,7 @@ export class PublicCategoriesController {
   @Get()
   list() { return this.categories.listPublic(); }
 }
-
+@ApiBearerAuth()
 @Controller('admin/categories')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('admin')

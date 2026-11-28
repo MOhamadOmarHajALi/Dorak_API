@@ -5,12 +5,24 @@ import { Prisma } from '../generated/prisma/client.js';
 import type { OrderStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { evaluateCart } from './cart.rules.js';
-import { ACTIVE_STATUSES, MAX_ACTIVE_ORDERS, allowedNext, parseOrderNumber } from './orders.constants.js';
-import { CreateOrderDto, ListAdminOrdersQuery, ListMyOrdersQuery } from './dto/create-order.dto.js';
-import { ADMIN_INCLUDE, ORDER_INCLUDE, toAdminView, toOrderView } from './orders.mapper.js';
+import { ACTIVE_STATUSES, MAX_ACTIVE_ORDERS, allowedNext, orderNumber, parseOrderNumber } from './orders.constants.js';
+import { CreateOrderDto, ListAdminOrdersQuery, ListMyOrdersQuery, PostRentalPurchaseDto } from './dto/create-order.dto.js';
+import { ADMIN_INCLUDE, ORDER_INCLUDE, POST_RENTAL_DELIVERY_FEE, toAdminView, toOrderView, TRIAL_PURCHASE_STATUSES } from './orders.mapper.js';
 
 const NOT_FOUND = { code: 'order_not_found', message: 'الطلب غير موجود' };
 const endOfDay = (s: string) => (s.length === 10 ? new Date(`${s}T23:59:59.999Z`) : new Date(s));
+const num = (d: Prisma.Decimal) => d.toNumber();
+
+const TRIAL_INCLUDE = {
+  items: { include: { product: { include: { games: { orderBy: { slotOrder: 'asc' } } } } } },
+  followUps: { where: { status: { not: 'Cancelled' } }, include: { items: { select: { packageGameId: true } } } },
+} satisfies Prisma.OrderInclude;
+type TrialOrder = Prisma.OrderGetPayload<{ include: typeof TRIAL_INCLUDE }>;
+
+const BLOCK_MESSAGES = {
+  not_a_package_rental: 'الشراء بعد التجربة متاح لطلبات إيجار الباقات فقط',
+  not_received_yet: 'يتاح الشراء بعد استلام البوكس',
+};
 
 @Injectable()
 export class OrdersService {
@@ -96,6 +108,110 @@ export class OrdersService {
     const o = await this.prisma.order.findFirst({ where: { id, userId }, include: ORDER_INCLUDE });
     if (!o) throw new NotFoundException(NOT_FOUND);       // 404 لا 403: لا نكشف وجود طلبات الآخرين
     return toOrderView(o);
+  }
+    // ================================================================ الشراء بعد التجربة
+  private trialState(o: TrialOrder) {
+    const pkg = o.items.find((i) => i.product.productType === 'package');
+    const requestedGames = new Set(
+      o.followUps.flatMap((f) => f.items.map((i) => i.packageGameId)).filter((x): x is string => !!x),
+    );
+    const fullRequested = o.followUps.some((f) => f.items.some((i) => i.packageGameId === null));
+
+    let blocked: keyof typeof BLOCK_MESSAGES | null = null;
+    if (o.orderType !== 'rent' || !pkg) blocked = 'not_a_package_rental';
+    else if (!TRIAL_PURCHASE_STATUSES.includes(o.status)) blocked = 'not_received_yet';
+    return { pkg, requestedGames, fullRequested, blocked };
+  }
+
+  /** بيانات نافذة «اطلب شراء»: 4 خيارات بأسعارها وحالة كل منها */
+  async purchaseOptions(userId: string, id: string) {
+    const o = await this.prisma.order.findFirst({ where: { id, userId }, include: TRIAL_INCLUDE });
+    if (!o) throw new NotFoundException(NOT_FOUND);
+
+    const s = this.trialState(o);
+    if (s.blocked || !s.pkg) {
+      const reason = s.blocked ?? 'not_a_package_rental';
+      return { eligible: false, reason, message: BLOCK_MESSAGES[reason], options: [] };
+    }
+
+    const p = s.pkg.product;
+    return {
+      eligible: true,
+      orderNumber: orderNumber(o.seq),
+      options: [
+        ...p.games.map((g) => ({
+          scope: 'game' as const, packageGameId: g.id, slot: g.slotOrder, name: g.name,
+          price: num(g.singlePurchasePrice),
+          requested: s.requestedGames.has(g.id),
+          disabled: s.fullRequested || s.requestedGames.has(g.id),
+        })),
+        {
+          scope: 'package' as const, packageGameId: null, slot: null, name: p.name,
+          price: num(p.purchasePrice),
+          requested: s.fullRequested,
+          disabled: s.fullRequested || s.requestedGames.size > 0,
+        },
+      ],
+    };
+  }
+
+  async postRentalPurchase(userId: string, rentalId: string, dto: PostRentalPurchaseDto) {
+    const created = await this.prisma.$transaction(async (tx) => {
+      // قفل صف طلب الإيجار: يمنع طلبين متزامنين من تجاوز فحص التكرار
+      await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${rentalId}::uuid AND "userId" = ${userId}::uuid FOR UPDATE`;
+
+      const rental = await tx.order.findFirst({ where: { id: rentalId, userId }, include: TRIAL_INCLUDE });
+      if (!rental) throw new NotFoundException(NOT_FOUND);
+
+      const s = this.trialState(rental);
+      if (s.blocked || !s.pkg) {
+        const reason = s.blocked ?? 'not_a_package_rental';
+        throw new ConflictException({ code: reason, message: BLOCK_MESSAGES[reason] });
+      }
+      const product = s.pkg.product;
+
+      let price: Prisma.Decimal;
+      let title: string;
+      let packageGameId: string | null = null;
+
+      if (dto.scope === 'package') {
+        if (dto.packageGameId) {
+          throw new BadRequestException({ code: 'unexpected_game', message: 'لا تُرسَل لعبة عند شراء الباقة كاملة' });
+        }
+        if (s.fullRequested || s.requestedGames.size > 0) {
+          throw new ConflictException({
+            code: 'package_purchase_conflict',
+            message: 'سبق طلب شراء من هذه الباقة، لا يمكن طلب الباقة كاملة',
+          });
+        }
+        price = product.purchasePrice;
+        title = product.name;
+      } else {
+        const game = product.games.find((g) => g.id === dto.packageGameId);
+        if (!game) {
+          throw new BadRequestException({ code: 'game_not_in_package', message: 'اللعبة ليست ضمن باقة هذا الطلب' });
+        }
+        if (s.fullRequested || s.requestedGames.has(game.id)) {
+          throw new ConflictException({ code: 'already_requested', message: 'سبق طلب شراء هذه اللعبة' });
+        }
+        price = game.singlePurchasePrice;
+        title = game.name;
+        packageGameId = game.id;
+      }
+
+      const fee = new Prisma.Decimal(POST_RENTAL_DELIVERY_FEE);
+      return tx.order.create({
+        data: {
+          userId, orderType: 'buy', orderSource: 'post_rental_buy', relatedOrderId: rental.id,
+          governorate: rental.governorate, addressDetails: rental.addressDetails, phone: rental.phone,
+          subtotal: price, deliveryFee: fee, grandTotal: price.add(fee),
+          items: { create: [{ productId: product.id, packageGameId, snapshotTitle: title, unitPriceSnapshot: price }] },
+        },
+        include: ORDER_INCLUDE,
+      });
+    });
+
+    return toOrderView(created);
   }
 
   // ================================================================ الأدمن

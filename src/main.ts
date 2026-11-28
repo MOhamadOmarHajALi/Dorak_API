@@ -9,43 +9,63 @@ import { UPLOADS_DIR, UPLOADS_URL_PREFIX } from './uploads/uploads.constants.js'
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-// داخل bootstrap() بعد إنشاء app
-app.useStaticAssets(UPLOADS_DIR, {
-  prefix: `${UPLOADS_URL_PREFIX}/`,
-  maxAge: '30d',
-  immutable: true,                                    // الأسماء عشوائية فلا يتغير محتواها أبداً
-  setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
-});
-app.enableCors({
-  origin: [
-    'http://localhost:3000',
-  ],
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-});
-  app.setGlobalPrefix('api/v1');
+  const configuredOrigins = (process.env.CORS_ORIGINS ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   app.enableCors({
-    origin: (process.env.CORS_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+    origin:
+      configuredOrigins.length > 0
+        ? configuredOrigins
+        : ['http://localhost:3000'],
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   });
+
+  app.useStaticAssets(UPLOADS_DIR, {
+    prefix: `${UPLOADS_URL_PREFIX}/`,
+    maxAge: '30d',
+    immutable: true,
+    setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
+  });
+
+  app.setGlobalPrefix('api/v1');
   app.useGlobalPipes(appValidationPipe());
   app.useGlobalFilters(new AllExceptionsFilter());
-  if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
 
-  // Swagger (احذف الكتلة إن لم تثبّت @nestjs/swagger)
-  app.setGlobalPrefix('api/v1');
+  if (process.env.TRUST_PROXY === '1') {
+    app.set('trust proxy', 1);
+  }
 
-const config = new DocumentBuilder()
-  .setTitle('Dorak API')
-  .setVersion('1.0')
-  .addBearerAuth()
-  .build();
+  // Swagger
+  const config = new DocumentBuilder()
+    .setTitle('Dorak API')
+    .setDescription('Dorak REST API documentation')
+    .setVersion('1.0')
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        description: 'Enter JWT token only (without "Bearer " prefix)',
+      },
+      'bearer',
+    )
+    .build();
 
-const document = SwaggerModule.createDocument(app, config);
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api/v1/docs', app, document, {
+    swaggerOptions: {
+      persistAuthorization: true,
+    },
+  });
 
-// استخدم 'docs' فقط لأن 'api/v1' مضافة تلقائياً من GlobalPrefix
-SwaggerModule.setup('api/v1/docs', app, document);
-
-  await app.listen(process.env.PORT ?? 3000);
+  const port = process.env.PORT ?? 3000;
+  await app.listen(port);
+  console.log(`Application is running on: http://localhost:${port}/api/v1`);
+  console.log(`Swagger docs available at: http://localhost:${port}/api/v1/docs`);
 }
+
 bootstrap();

@@ -1,7 +1,11 @@
 import { GOVERNORATES } from '../common/config/governorates.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import type { OrderStatus, Prisma } from '../generated/prisma/client.js';
 import { allowedNext, orderNumber } from './orders.constants.js';
+/** حالات الإيجار التي يُسمح فيها بطلب الشراء بعد التجربة */
+export const TRIAL_PURCHASE_STATUSES: OrderStatus[] = ['Rental_Active', 'Returned_Completed'];
 
+/** المندوب يأتي أصلاً لاستلام البوكس، فلا رسم توصيل إضافي */
+export const POST_RENTAL_DELIVERY_FEE = 0;
 export const ORDER_INCLUDE = {
   items: {
     orderBy: { snapshotTitle: 'asc' },
@@ -45,6 +49,10 @@ export function toOrderView(o: OrderRow) {
     paymentMethod: o.paymentMethod,
     relatedOrderId: o.relatedOrderId,
     createdAt: o.createdAt,
+        canBuyAfterTrial:
+      o.orderType === 'rent' &&
+      TRIAL_PURCHASE_STATUSES.includes(o.status) &&
+      o.items.some((i) => i.product.productType === 'package'),
     items: o.items.map((i) => ({
       id: i.id, productId: i.productId, packageGameId: i.packageGameId, slug: i.product.slug,
       productType: i.product.productType, title: i.snapshotTitle, type: o.orderType,

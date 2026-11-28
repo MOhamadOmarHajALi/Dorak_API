@@ -9,6 +9,8 @@ import { CategoriesModule } from './categories/categories.module.js';
 import { ProductsModule } from './products/products.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { UploadsModule } from './uploads/uploads.module.js';
+import { StatsModule } from './stats/stats.module.js';
+import { UsersModule } from './users/users.module.js';
 
 @Module({
   imports: [
@@ -20,6 +22,8 @@ import { UploadsModule } from './uploads/uploads.module.js';
     ProductsModule,
     OrdersModule,
     UploadsModule,
+    StatsModule,
+    UsersModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

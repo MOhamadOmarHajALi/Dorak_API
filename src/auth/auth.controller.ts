@@ -7,6 +7,7 @@ import { AuthService } from './auth.service.js';
 import { CurrentUser } from './decorators.js';
 import * as jwtAuthGuard from './jwt-auth.guard.js';
 import { SessionService } from './session.service.js';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 const limit = (n: number) => Throttle({ default: { limit: n, ttl: 60_000 } });
 
