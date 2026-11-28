@@ -32,8 +32,7 @@ export class CategoriesService {
         where,
         ...toSkipTake(q),
         orderBy: { createdAt: 'desc' },
-        // في المرحلة 2 (بعد إضافة Product) فعّل هذا السطر لعرض عدد المنتجات:
-        // include: { _count: { select: { products: true } } },
+        include: { _count: { select: { products: true } } },
       }),
       this.prisma.category.count({ where }),
     ]);
