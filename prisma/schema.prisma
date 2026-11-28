@@ -32,6 +32,7 @@ model User {
   createdAt    DateTime    @default(now()) @db.Timestamptz
   updatedAt    DateTime    @updatedAt @db.Timestamptz
   deletedAt    DateTime?   @db.Timestamptz
+ orders Order[]
   sessions     Session[]
 }
 
@@ -93,6 +94,7 @@ model Product {
 
   category Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   games    PackageGame[]
+  orderItems OrderItem[]
 
   @@index([categoryId, productType])
 }
@@ -110,6 +112,72 @@ model PackageGame {
   singlePurchasePrice Decimal @db.Decimal(10, 2)
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-
+orderItems OrderItem[]
   @@unique([productId, slotOrder])
+}
+enum OrderType {
+  rent
+  buy
+}
+
+enum OrderSource {
+  catalog_cart
+  post_rental_buy
+}
+
+enum PaymentMethod {
+  COD
+}
+
+enum OrderStatus {
+  Pending_Contact
+  Confirmed
+  Out_for_Delivery
+  Rental_Active
+  Returned_Completed
+  Purchased_Completed
+  Cancelled
+}
+
+model Order {
+  id             String        @id @default(uuid()) @db.Uuid
+  seq            Int           @unique @default(autoincrement())   // DRK-(1000+seq)
+  userId         String        @db.Uuid
+  orderType      OrderType
+  orderSource    OrderSource   @default(catalog_cart)
+  relatedOrderId String?       @db.Uuid                            // طلب الإيجار الأصلي (للمرحلة 4)
+  governorate    Governorate
+  addressDetails String
+  phone          String        @db.VarChar(20)
+  subtotal       Decimal       @db.Decimal(10, 2)
+  deliveryFee    Decimal       @db.Decimal(10, 2)
+  grandTotal     Decimal       @db.Decimal(10, 2)
+  paymentMethod  PaymentMethod @default(COD)
+  status         OrderStatus   @default(Pending_Contact)
+  createdAt      DateTime      @default(now()) @db.Timestamptz
+  updatedAt      DateTime      @updatedAt @db.Timestamptz
+
+  user         User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  relatedOrder Order?      @relation("OrderFollowUps", fields: [relatedOrderId], references: [id], onDelete: Restrict)
+  followUps    Order[]     @relation("OrderFollowUps")
+  items        OrderItem[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, governorate])
+}
+
+model OrderItem {
+  id                String   @id @default(uuid()) @db.Uuid
+  orderId           String   @db.Uuid
+  productId         String   @db.Uuid
+  packageGameId     String?  @db.Uuid                 // يُملأ عند شراء لعبة صغيرة بعد التجربة (المرحلة 4)
+  snapshotTitle     String   @db.VarChar(220)
+  unitPriceSnapshot Decimal  @db.Decimal(10, 2)
+
+  order       Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  product     Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  packageGame PackageGame? @relation(fields: [packageGameId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
 }

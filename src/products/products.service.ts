@@ -6,6 +6,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import {
   CreateProductDto, ListAdminProductsQuery, ListProductsQuery, PackageGameDto, ProductFieldsDto, UpdateProductDto,
 } from './dto/products.dto.js';
+import { ACTIVE_STATUSES } from '../orders/orders.constants.js';
 
 const NOT_FOUND = { code: 'product_not_found', message: 'المنتج غير موجود' };
 const num = (d: Prisma.Decimal) => d.toNumber();
@@ -257,9 +258,15 @@ export class ProductsService {
 
   /** حذف ناعم. (في المرحلة 3 نضيف منع الحذف إن وُجدت طلبات نشطة عليه) */
   async remove(id: string) {
-    const { count } = await this.prisma.product.updateMany({ where: { id, isActive: true }, data: { isActive: false } });
-    if (count === 0) throw new NotFoundException(NOT_FOUND);
+  const busy = await this.prisma.orderItem.count({
+    where: { productId: id, order: { status: { in: ACTIVE_STATUSES } } },
+  });
+  if (busy > 0) {
+    throw new ConflictException({ code: 'product_has_active_orders', message: 'لا يمكن حذف منتج عليه طلبات نشطة' });
   }
+  const { count } = await this.prisma.product.updateMany({ where: { id, isActive: true }, data: { isActive: false } });
+  if (count === 0) throw new NotFoundException(NOT_FOUND);
+}
 
   // ================================================================ مساعدات
   private assertShape(type: ProductType, dto: Partial<ProductFieldsDto>, creating: boolean) {
