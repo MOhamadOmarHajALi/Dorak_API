@@ -7,6 +7,7 @@ import {
 } from 'class-validator';
 import { PaginationDto } from '../../common/dto/pagination.dto.js';
 import { ProductType } from '../../generated/prisma/client.js';
+import { UPLOAD_REF } from '../../uploads/uploads.constants.js';
 
 
 const trim = () => Transform(({ value }) => (typeof value === 'string' ? value.trim() : value));
@@ -15,11 +16,12 @@ const money = () => applyDecorators(IsNumber({ maxDecimalPlaces: 2 }), IsPositiv
 const strings = (maxLen: number, maxItems: number) =>
   applyDecorators(IsArray(), ArrayMaxSize(maxItems), IsString({ each: true }), MaxLength(maxLen, { each: true }));
 const SLUG_RULE = /^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u;
-
+const UPLOAD_MSG = 'مسار الصورة غير صالح، ارفعها عبر /admin/uploads/images';
 export class PackageGameDto {
   @trim() @IsString() @MinLength(2) @MaxLength(180) name: string;
   @trim() @IsString() @MinLength(2) @MaxLength(1000) description: string;
-  @IsOptional() @IsString() @MaxLength(500) imageUrl?: string;
+@IsOptional() @IsString() @Matches(UPLOAD_REF, { message: UPLOAD_MSG })
+imageUrl?: string;
   @IsOptional() @IsUrl({ require_protocol: true }) @MaxLength(500) rulesVideoUrl?: string;
   @IsOptional() @IsString() @MaxLength(5000) guideText?: string;
   @strings(120, 50) componentsChecklist: string[];
@@ -47,7 +49,9 @@ export class ProductFieldsDto {
   @IsOptional() @IsString() @MaxLength(5000) guideText?: string;
   @IsOptional() @strings(120, 50) componentsChecklist?: string[];
 
-  @IsOptional() @strings(500, 10) images?: string[];
+  @IsOptional() @IsArray() @ArrayMaxSize(10) @IsString({ each: true })
+  @Matches(UPLOAD_REF, { each: true, message: UPLOAD_MSG })
+  images?: string[];
   @IsInt() @Min(0) @Max(10_000) totalQuantity: number;
 
   @IsOptional() @IsArray() @ArrayMinSize(3) @ArrayMaxSize(3)

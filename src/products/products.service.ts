@@ -7,6 +7,7 @@ import {
   CreateProductDto, ListAdminProductsQuery, ListProductsQuery, PackageGameDto, ProductFieldsDto, UpdateProductDto,
 } from './dto/products.dto.js';
 import { ACTIVE_STATUSES } from '../orders/orders.constants.js';
+import { UploadsService } from '../uploads/uploads.service.js';
 
 const NOT_FOUND = { code: 'product_not_found', message: 'المنتج غير موجود' };
 const num = (d: Prisma.Decimal) => d.toNumber();
@@ -74,8 +75,8 @@ const gameData = (g: PackageGameDto, slot: number) => ({
 
 @Injectable()
 export class ProductsService {
-  constructor(private readonly prisma: PrismaService) {}
 
+  constructor(private readonly prisma: PrismaService, private readonly uploads: UploadsService) { }
   // ================================================================ عام
   async listPublic(q: ListProductsQuery) {
     const where: Prisma.ProductWhereInput = {
@@ -184,6 +185,7 @@ export class ProductsService {
     this.assertShape(dto.productType, dto, true);
     this.assertPlayers(dto.playersMin, dto.playersMax);
     await this.assertCategory(dto.categoryId);
+    await this.uploads.assertExist([...(dto.images ?? []), ...(dto.packageGames?.map((g) => g.imageUrl) ?? [])]);
 
     let slug = dto.slug;
     if (slug) await this.assertSlugFree(slug);
@@ -217,7 +219,7 @@ export class ProductsService {
     this.assertPlayers(dto.playersMin ?? cur.playersMin, dto.playersMax ?? cur.playersMax);
     if (dto.categoryId) await this.assertCategory(dto.categoryId);
     if (dto.slug) await this.assertSlugFree(dto.slug, id);
-
+    await this.uploads.assertExist([...(dto.images ?? []), ...(dto.packageGames?.map((g) => g.imageUrl) ?? [])]);
     const { totalQuantity, packageGames, ...rest } = dto;
 
     try {
@@ -258,15 +260,15 @@ export class ProductsService {
 
   /** حذف ناعم. (في المرحلة 3 نضيف منع الحذف إن وُجدت طلبات نشطة عليه) */
   async remove(id: string) {
-  const busy = await this.prisma.orderItem.count({
-    where: { productId: id, order: { status: { in: ACTIVE_STATUSES } } },
-  });
-  if (busy > 0) {
-    throw new ConflictException({ code: 'product_has_active_orders', message: 'لا يمكن حذف منتج عليه طلبات نشطة' });
+    const busy = await this.prisma.orderItem.count({
+      where: { productId: id, order: { status: { in: ACTIVE_STATUSES } } },
+    });
+    if (busy > 0) {
+      throw new ConflictException({ code: 'product_has_active_orders', message: 'لا يمكن حذف منتج عليه طلبات نشطة' });
+    }
+    const { count } = await this.prisma.product.updateMany({ where: { id, isActive: true }, data: { isActive: false } });
+    if (count === 0) throw new NotFoundException(NOT_FOUND);
   }
-  const { count } = await this.prisma.product.updateMany({ where: { id, isActive: true }, data: { isActive: false } });
-  if (count === 0) throw new NotFoundException(NOT_FOUND);
-}
 
   // ================================================================ مساعدات
   private assertShape(type: ProductType, dto: Partial<ProductFieldsDto>, creating: boolean) {
