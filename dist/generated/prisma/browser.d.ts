@@ -1,0 +1,12 @@
+import * as Prisma from './internal/prismaNamespaceBrowser.js';
+export { Prisma };
+export * as $Enums from './enums.js';
+export * from './enums.js';
+export type User = Prisma.UserModel;
+export type Session = Prisma.SessionModel;
+export type Category = Prisma.CategoryModel;
+export type Product = Prisma.ProductModel;
+export type PackageGame = Prisma.PackageGameModel;
+export type Order = Prisma.OrderModel;
+export type OrderItem = Prisma.OrderItemModel;
+export type EventRequest = Prisma.EventRequestModel;
