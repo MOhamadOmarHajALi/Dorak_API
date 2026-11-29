@@ -11,6 +11,8 @@ import { OrdersModule } from './orders/orders.module.js';
 import { UploadsModule } from './uploads/uploads.module.js';
 import { StatsModule } from './stats/stats.module.js';
 import { UsersModule } from './users/users.module.js';
+import { EventsModule } from './events/events.module.js';
+import { AdminAreaGuard } from './auth/admin-area.guard.js';
 
 @Module({
   imports: [
@@ -24,7 +26,8 @@ import { UsersModule } from './users/users.module.js';
     UploadsModule,
     StatsModule,
     UsersModule,
+    EventsModule,
   ],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard },{ provide: APP_GUARD, useClass: AdminAreaGuard },],
 })
 export class AppModule {}

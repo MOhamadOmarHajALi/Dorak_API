@@ -181,3 +181,33 @@ model OrderItem {
   @@index([orderId])
   @@index([productId])
 }
+enum RequestType {
+  event
+  b2b
+}
+
+enum EventStatus {
+  new
+  contacted
+  confirmed
+  done
+  cancelled
+}
+
+model EventRequest {
+  id              String      @id @default(uuid()) @db.Uuid
+  name            String      @db.VarChar(160)
+  organization    String?     @db.VarChar(180)
+  governorate     Governorate
+  requestType     RequestType
+  estimatedPeople Int
+  requestedDate   DateTime?   @db.Date
+  details         String
+  phone           String      @db.VarChar(20)
+  status          EventStatus @default(new)
+  adminNotes      String?
+  createdAt       DateTime    @default(now()) @db.Timestamptz
+  updatedAt       DateTime    @updatedAt @db.Timestamptz
+
+  @@index([status, createdAt(sort: Desc)])
+}

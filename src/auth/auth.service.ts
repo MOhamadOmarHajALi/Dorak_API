@@ -9,7 +9,6 @@ import { RegisterDto } from './dto/auth.dto.js';
 
 const BCRYPT_ROUNDS = 12;
 const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', BCRYPT_ROUNDS);
-
 export const toPublicUser = (u: User) => ({
   id: u.id, firstName: u.firstName, lastName: u.lastName, phone: u.phone, email: u.email,
   governorate: u.governorate, role: u.role, createdAt: u.createdAt,
