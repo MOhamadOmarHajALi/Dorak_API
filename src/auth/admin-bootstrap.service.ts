@@ -15,7 +15,17 @@ export class AdminBootstrapService implements OnApplicationBootstrap {
     if (!email || !password) return;
 
     const exists = await this.prisma.user.findFirst({ where: { email, deletedAt: null } });
-    if (exists) return;
+       if (exists) {
+      // keep the admin password in sync with ADMIN_PASSWORD (also restores the admin role)
+      if (!(await bcrypt.compare(password, exists.passwordHash)) || exists.role !== 'admin') {
+        await this.prisma.user.update({
+          where: { id: exists.id },
+          data: { passwordHash: await bcrypt.hash(password, 12), role: 'admin' },
+        });
+        this.log.log(`Admin password synced for ${email}`);
+      }
+      return;
+    }
 
     await this.prisma.user.create({
       data: {
