@@ -12,7 +12,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service.js';
+<<<<<<< HEAD
 import { Prisma } from '../generated/prisma/client.js';
+=======
+>>>>>>> a3b2f5582a1d68665d07a95ded667dc8ee54ea1e
 let AdminBootstrapService = AdminBootstrapService_1 = class AdminBootstrapService {
     prisma;
     config;
@@ -22,6 +25,7 @@ let AdminBootstrapService = AdminBootstrapService_1 = class AdminBootstrapServic
         this.config = config;
     }
     async onApplicationBootstrap() {
+<<<<<<< HEAD
         const email = this.config.get('ADMIN_EMAIL')?.trim().toLowerCase();
         const password = this.config.get('ADMIN_PASSWORD');
         if (!email || !password)
@@ -74,12 +78,41 @@ let AdminBootstrapService = AdminBootstrapService_1 = class AdminBootstrapServic
             }
             throw err;
         }
+=======
+        const email = this.config.get('ADMIN_EMAIL')?.toLowerCase();
+        const password = this.config.get('ADMIN_PASSWORD');
+        if (!email || !password)
+            return;
+        const exists = await this.prisma.user.findFirst({ where: { email, deletedAt: null } });
+        if (exists) {
+            if (!(await bcrypt.compare(password, exists.passwordHash)) || exists.role !== 'admin') {
+                await this.prisma.user.update({
+                    where: { id: exists.id },
+                    data: { passwordHash: await bcrypt.hash(password, 12), role: 'admin' },
+                });
+                this.log.log(`Admin password synced for ${email}`);
+            }
+            return;
+        }
+        await this.prisma.user.create({
+            data: {
+                firstName: 'Admin', lastName: 'Dorak', dateOfBirth: new Date('1990-01-01'),
+                phone: this.config.get('ADMIN_PHONE') ?? '+963900000000',
+                email, governorate: 'Damascus', role: 'admin', passwordHash: await bcrypt.hash(password, 12),
+            },
+        });
+        this.log.log(`Admin Email Created ${email}`);
+>>>>>>> a3b2f5582a1d68665d07a95ded667dc8ee54ea1e
     }
 };
 AdminBootstrapService = AdminBootstrapService_1 = __decorate([
     Injectable(),
+<<<<<<< HEAD
     __metadata("design:paramtypes", [PrismaService,
         ConfigService])
+=======
+    __metadata("design:paramtypes", [PrismaService, ConfigService])
+>>>>>>> a3b2f5582a1d68665d07a95ded667dc8ee54ea1e
 ], AdminBootstrapService);
 export { AdminBootstrapService };
 //# sourceMappingURL=admin-bootstrap.service.js.map

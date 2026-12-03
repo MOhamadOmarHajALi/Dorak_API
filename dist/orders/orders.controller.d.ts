@@ -124,6 +124,7 @@ export declare class OrdersController {
             cover: string | null;
         }[];
     }>;
+<<<<<<< HEAD
     purchaseOptions(u: jwtAuthGuard.AuthUser, id: string): Promise<{
         eligible: boolean;
         reason: "not_a_package_rental" | "not_received_yet";
@@ -182,6 +183,8 @@ export declare class OrdersController {
             cover: string | null;
         }[];
     }>;
+=======
+>>>>>>> a3b2f5582a1d68665d07a95ded667dc8ee54ea1e
 }
 export declare class AdminOrdersController {
     private readonly orders;
@@ -294,4 +297,65 @@ export declare class AdminOrdersController {
             cover: string | null;
         }[];
     }>;
+<<<<<<< HEAD
+=======
+    purchaseOptions(u: jwtAuthGuard.AuthUser, id: string): Promise<{
+        eligible: boolean;
+        reason: "not_a_package_rental" | "not_received_yet";
+        message: string;
+        options: never[];
+        orderNumber?: undefined;
+    } | {
+        eligible: boolean;
+        orderNumber: string;
+        options: ({
+            scope: "game";
+            packageGameId: string;
+            slot: number;
+            name: string;
+            price: number;
+            requested: boolean;
+            disabled: boolean;
+        } | {
+            scope: "package";
+            packageGameId: null;
+            slot: null;
+            name: string;
+            price: number;
+            requested: boolean;
+            disabled: boolean;
+        })[];
+        reason?: undefined;
+        message?: undefined;
+    }>;
+    postRentalPurchase(u: jwtAuthGuard.AuthUser, id: string, dto: PostRentalPurchaseDto): Promise<{
+        id: string;
+        orderNumber: string;
+        kind: string;
+        orderType: import("../generated/prisma/enums.js").OrderType;
+        orderSource: import("../generated/prisma/enums.js").OrderSource;
+        status: import("../generated/prisma/enums.js").OrderStatus;
+        governorate: "حلب" | "دمشق" | "اللاذقية" | "حمص";
+        addressDetails: string;
+        phone: string;
+        subtotal: number;
+        deliveryFee: number;
+        grandTotal: number;
+        paymentMethod: "COD";
+        relatedOrderId: string | null;
+        createdAt: Date;
+        canBuyAfterTrial: boolean;
+        items: {
+            id: string;
+            productId: string;
+            packageGameId: string | null;
+            slug: string;
+            productType: import("../generated/prisma/enums.js").ProductType;
+            title: string;
+            type: import("../generated/prisma/enums.js").OrderType;
+            unitPrice: number;
+            cover: string | null;
+        }[];
+    }>;
+>>>>>>> a3b2f5582a1d68665d07a95ded667dc8ee54ea1e
 }
