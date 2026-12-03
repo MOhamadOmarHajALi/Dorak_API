@@ -1,4 +1,4 @@
-import type { Governorate } from '../../generated/prisma/client.js';
+import  { Governorate } from '../../generated/prisma/client.js';
 
 // أرقام تجريبية: يعتمدها فريق التسويق
 export const GOVERNORATES = {
