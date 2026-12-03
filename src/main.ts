@@ -15,10 +15,7 @@ async function bootstrap() {
     .filter(Boolean);
 
   app.enableCors({
-    origin:
-      configuredOrigins.length > 0
-        ? configuredOrigins
-        : ['http://localhost:3000'],
+    origin:true,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
