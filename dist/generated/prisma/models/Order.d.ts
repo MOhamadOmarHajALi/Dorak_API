@@ -1,0 +1,1448 @@
+import type * as runtime from "@prisma/client/runtime/client";
+import type * as $Enums from "../enums.js";
+import type * as Prisma from "../internal/prismaNamespace.js";
+export type OrderModel = runtime.Types.Result.DefaultSelection<Prisma.$OrderPayload>;
+export type AggregateOrder = {
+    _count: OrderCountAggregateOutputType | null;
+    _avg: OrderAvgAggregateOutputType | null;
+    _sum: OrderSumAggregateOutputType | null;
+    _min: OrderMinAggregateOutputType | null;
+    _max: OrderMaxAggregateOutputType | null;
+};
+export type OrderAvgAggregateOutputType = {
+    seq: number | null;
+    subtotal: runtime.Decimal | null;
+    deliveryFee: runtime.Decimal | null;
+    grandTotal: runtime.Decimal | null;
+};
+export type OrderSumAggregateOutputType = {
+    seq: number | null;
+    subtotal: runtime.Decimal | null;
+    deliveryFee: runtime.Decimal | null;
+    grandTotal: runtime.Decimal | null;
+};
+export type OrderMinAggregateOutputType = {
+    id: string | null;
+    seq: number | null;
+    userId: string | null;
+    orderType: $Enums.OrderType | null;
+    orderSource: $Enums.OrderSource | null;
+    relatedOrderId: string | null;
+    governorate: $Enums.Governorate | null;
+    addressDetails: string | null;
+    phone: string | null;
+    subtotal: runtime.Decimal | null;
+    deliveryFee: runtime.Decimal | null;
+    grandTotal: runtime.Decimal | null;
+    paymentMethod: $Enums.PaymentMethod | null;
+    status: $Enums.OrderStatus | null;
+    createdAt: Date | null;
+    updatedAt: Date | null;
+};
+export type OrderMaxAggregateOutputType = {
+    id: string | null;
+    seq: number | null;
+    userId: string | null;
+    orderType: $Enums.OrderType | null;
+    orderSource: $Enums.OrderSource | null;
+    relatedOrderId: string | null;
+    governorate: $Enums.Governorate | null;
+    addressDetails: string | null;
+    phone: string | null;
+    subtotal: runtime.Decimal | null;
+    deliveryFee: runtime.Decimal | null;
+    grandTotal: runtime.Decimal | null;
+    paymentMethod: $Enums.PaymentMethod | null;
+    status: $Enums.OrderStatus | null;
+    createdAt: Date | null;
+    updatedAt: Date | null;
+};
+export type OrderCountAggregateOutputType = {
+    id: number;
+    seq: number;
+    userId: number;
+    orderType: number;
+    orderSource: number;
+    relatedOrderId: number;
+    governorate: number;
+    addressDetails: number;
+    phone: number;
+    subtotal: number;
+    deliveryFee: number;
+    grandTotal: number;
+    paymentMethod: number;
+    status: number;
+    createdAt: number;
+    updatedAt: number;
+    _all: number;
+};
+export type OrderAvgAggregateInputType = {
+    seq?: true;
+    subtotal?: true;
+    deliveryFee?: true;
+    grandTotal?: true;
+};
+export type OrderSumAggregateInputType = {
+    seq?: true;
+    subtotal?: true;
+    deliveryFee?: true;
+    grandTotal?: true;
+};
+export type OrderMinAggregateInputType = {
+    id?: true;
+    seq?: true;
+    userId?: true;
+    orderType?: true;
+    orderSource?: true;
+    relatedOrderId?: true;
+    governorate?: true;
+    addressDetails?: true;
+    phone?: true;
+    subtotal?: true;
+    deliveryFee?: true;
+    grandTotal?: true;
+    paymentMethod?: true;
+    status?: true;
+    createdAt?: true;
+    updatedAt?: true;
+};
+export type OrderMaxAggregateInputType = {
+    id?: true;
+    seq?: true;
+    userId?: true;
+    orderType?: true;
+    orderSource?: true;
+    relatedOrderId?: true;
+    governorate?: true;
+    addressDetails?: true;
+    phone?: true;
+    subtotal?: true;
+    deliveryFee?: true;
+    grandTotal?: true;
+    paymentMethod?: true;
+    status?: true;
+    createdAt?: true;
+    updatedAt?: true;
+};
+export type OrderCountAggregateInputType = {
+    id?: true;
+    seq?: true;
+    userId?: true;
+    orderType?: true;
+    orderSource?: true;
+    relatedOrderId?: true;
+    governorate?: true;
+    addressDetails?: true;
+    phone?: true;
+    subtotal?: true;
+    deliveryFee?: true;
+    grandTotal?: true;
+    paymentMethod?: true;
+    status?: true;
+    createdAt?: true;
+    updatedAt?: true;
+    _all?: true;
+};
+export type OrderAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.OrderWhereInput;
+    orderBy?: Prisma.OrderOrderByWithRelationInput | Prisma.OrderOrderByWithRelationInput[];
+    cursor?: Prisma.OrderWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    _count?: true | OrderCountAggregateInputType;
+    _avg?: OrderAvgAggregateInputType;
+    _sum?: OrderSumAggregateInputType;
+    _min?: OrderMinAggregateInputType;
+    _max?: OrderMaxAggregateInputType;
+};
+export type GetOrderAggregateType<T extends OrderAggregateArgs> = {
+    [P in keyof T & keyof AggregateOrder]: P extends '_count' | 'count' ? T[P] extends true ? number : Prisma.GetScalarType<T[P], AggregateOrder[P]> : Prisma.GetScalarType<T[P], AggregateOrder[P]>;
+};
+export type OrderGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.OrderWhereInput;
+    orderBy?: Prisma.OrderOrderByWithAggregationInput | Prisma.OrderOrderByWithAggregationInput[];
+    by: Prisma.OrderScalarFieldEnum[] | Prisma.OrderScalarFieldEnum;
+    having?: Prisma.OrderScalarWhereWithAggregatesInput;
+    take?: number;
+    skip?: number;
+    _count?: OrderCountAggregateInputType | true;
+    _avg?: OrderAvgAggregateInputType;
+    _sum?: OrderSumAggregateInputType;
+    _min?: OrderMinAggregateInputType;
+    _max?: OrderMaxAggregateInputType;
+};
+export type OrderGroupByOutputType = {
+    id: string;
+    seq: number;
+    userId: string;
+    orderType: $Enums.OrderType;
+    orderSource: $Enums.OrderSource;
+    relatedOrderId: string | null;
+    governorate: $Enums.Governorate;
+    addressDetails: string;
+    phone: string;
+    subtotal: runtime.Decimal;
+    deliveryFee: runtime.Decimal;
+    grandTotal: runtime.Decimal;
+    paymentMethod: $Enums.PaymentMethod;
+    status: $Enums.OrderStatus;
+    createdAt: Date;
+    updatedAt: Date;
+    _count: OrderCountAggregateOutputType | null;
+    _avg: OrderAvgAggregateOutputType | null;
+    _sum: OrderSumAggregateOutputType | null;
+    _min: OrderMinAggregateOutputType | null;
+    _max: OrderMaxAggregateOutputType | null;
+};
+export type GetOrderGroupByPayload<T extends OrderGroupByArgs> = Prisma.PrismaPromise<Array<Prisma.PickEnumerable<OrderGroupByOutputType, T['by']> & {
+    [P in ((keyof T) & (keyof OrderGroupByOutputType))]: P extends '_count' ? T[P] extends boolean ? number : Prisma.GetScalarType<T[P], OrderGroupByOutputType[P]> : Prisma.GetScalarType<T[P], OrderGroupByOutputType[P]>;
+}>>;
+export type OrderWhereInput = {
+    AND?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[];
+    OR?: Prisma.OrderWhereInput[];
+    NOT?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[];
+    id?: Prisma.UuidFilter<"Order"> | string;
+    seq?: Prisma.IntFilter<"Order"> | number;
+    userId?: Prisma.UuidFilter<"Order"> | string;
+    orderType?: Prisma.EnumOrderTypeFilter<"Order"> | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceFilter<"Order"> | $Enums.OrderSource;
+    relatedOrderId?: Prisma.UuidNullableFilter<"Order"> | string | null;
+    governorate?: Prisma.EnumGovernorateFilter<"Order"> | $Enums.Governorate;
+    addressDetails?: Prisma.StringFilter<"Order"> | string;
+    phone?: Prisma.StringFilter<"Order"> | string;
+    subtotal?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodFilter<"Order"> | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string;
+    updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string;
+    user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>;
+    relatedOrder?: Prisma.XOR<Prisma.OrderNullableScalarRelationFilter, Prisma.OrderWhereInput> | null;
+    followUps?: Prisma.OrderListRelationFilter;
+    items?: Prisma.OrderItemListRelationFilter;
+};
+export type OrderOrderByWithRelationInput = {
+    id?: Prisma.SortOrder;
+    seq?: Prisma.SortOrder;
+    userId?: Prisma.SortOrder;
+    orderType?: Prisma.SortOrder;
+    orderSource?: Prisma.SortOrder;
+    relatedOrderId?: Prisma.SortOrderInput | Prisma.SortOrder;
+    governorate?: Prisma.SortOrder;
+    addressDetails?: Prisma.SortOrder;
+    phone?: Prisma.SortOrder;
+    subtotal?: Prisma.SortOrder;
+    deliveryFee?: Prisma.SortOrder;
+    grandTotal?: Prisma.SortOrder;
+    paymentMethod?: Prisma.SortOrder;
+    status?: Prisma.SortOrder;
+    createdAt?: Prisma.SortOrder;
+    updatedAt?: Prisma.SortOrder;
+    user?: Prisma.UserOrderByWithRelationInput;
+    relatedOrder?: Prisma.OrderOrderByWithRelationInput;
+    followUps?: Prisma.OrderOrderByRelationAggregateInput;
+    items?: Prisma.OrderItemOrderByRelationAggregateInput;
+};
+export type OrderWhereUniqueInput = Prisma.AtLeast<{
+    id?: string;
+    seq?: number;
+    AND?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[];
+    OR?: Prisma.OrderWhereInput[];
+    NOT?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[];
+    userId?: Prisma.UuidFilter<"Order"> | string;
+    orderType?: Prisma.EnumOrderTypeFilter<"Order"> | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceFilter<"Order"> | $Enums.OrderSource;
+    relatedOrderId?: Prisma.UuidNullableFilter<"Order"> | string | null;
+    governorate?: Prisma.EnumGovernorateFilter<"Order"> | $Enums.Governorate;
+    addressDetails?: Prisma.StringFilter<"Order"> | string;
+    phone?: Prisma.StringFilter<"Order"> | string;
+    subtotal?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodFilter<"Order"> | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string;
+    updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string;
+    user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>;
+    relatedOrder?: Prisma.XOR<Prisma.OrderNullableScalarRelationFilter, Prisma.OrderWhereInput> | null;
+    followUps?: Prisma.OrderListRelationFilter;
+    items?: Prisma.OrderItemListRelationFilter;
+}, "id" | "seq">;
+export type OrderOrderByWithAggregationInput = {
+    id?: Prisma.SortOrder;
+    seq?: Prisma.SortOrder;
+    userId?: Prisma.SortOrder;
+    orderType?: Prisma.SortOrder;
+    orderSource?: Prisma.SortOrder;
+    relatedOrderId?: Prisma.SortOrderInput | Prisma.SortOrder;
+    governorate?: Prisma.SortOrder;
+    addressDetails?: Prisma.SortOrder;
+    phone?: Prisma.SortOrder;
+    subtotal?: Prisma.SortOrder;
+    deliveryFee?: Prisma.SortOrder;
+    grandTotal?: Prisma.SortOrder;
+    paymentMethod?: Prisma.SortOrder;
+    status?: Prisma.SortOrder;
+    createdAt?: Prisma.SortOrder;
+    updatedAt?: Prisma.SortOrder;
+    _count?: Prisma.OrderCountOrderByAggregateInput;
+    _avg?: Prisma.OrderAvgOrderByAggregateInput;
+    _max?: Prisma.OrderMaxOrderByAggregateInput;
+    _min?: Prisma.OrderMinOrderByAggregateInput;
+    _sum?: Prisma.OrderSumOrderByAggregateInput;
+};
+export type OrderScalarWhereWithAggregatesInput = {
+    AND?: Prisma.OrderScalarWhereWithAggregatesInput | Prisma.OrderScalarWhereWithAggregatesInput[];
+    OR?: Prisma.OrderScalarWhereWithAggregatesInput[];
+    NOT?: Prisma.OrderScalarWhereWithAggregatesInput | Prisma.OrderScalarWhereWithAggregatesInput[];
+    id?: Prisma.UuidWithAggregatesFilter<"Order"> | string;
+    seq?: Prisma.IntWithAggregatesFilter<"Order"> | number;
+    userId?: Prisma.UuidWithAggregatesFilter<"Order"> | string;
+    orderType?: Prisma.EnumOrderTypeWithAggregatesFilter<"Order"> | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceWithAggregatesFilter<"Order"> | $Enums.OrderSource;
+    relatedOrderId?: Prisma.UuidNullableWithAggregatesFilter<"Order"> | string | null;
+    governorate?: Prisma.EnumGovernorateWithAggregatesFilter<"Order"> | $Enums.Governorate;
+    addressDetails?: Prisma.StringWithAggregatesFilter<"Order"> | string;
+    phone?: Prisma.StringWithAggregatesFilter<"Order"> | string;
+    subtotal?: Prisma.DecimalWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalWithAggregatesFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodWithAggregatesFilter<"Order"> | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusWithAggregatesFilter<"Order"> | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string;
+    updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string;
+};
+export type OrderCreateInput = {
+    id?: string;
+    seq?: number;
+    orderType: $Enums.OrderType;
+    orderSource?: $Enums.OrderSource;
+    governorate: $Enums.Governorate;
+    addressDetails: string;
+    phone: string;
+    subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: $Enums.PaymentMethod;
+    status?: $Enums.OrderStatus;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    user: Prisma.UserCreateNestedOneWithoutOrdersInput;
+    relatedOrder?: Prisma.OrderCreateNestedOneWithoutFollowUpsInput;
+    followUps?: Prisma.OrderCreateNestedManyWithoutRelatedOrderInput;
+    items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput;
+};
+export type OrderUncheckedCreateInput = {
+    id?: string;
+    seq?: number;
+    userId: string;
+    orderType: $Enums.OrderType;
+    orderSource?: $Enums.OrderSource;
+    relatedOrderId?: string | null;
+    governorate: $Enums.Governorate;
+    addressDetails: string;
+    phone: string;
+    subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: $Enums.PaymentMethod;
+    status?: $Enums.OrderStatus;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    followUps?: Prisma.OrderUncheckedCreateNestedManyWithoutRelatedOrderInput;
+    items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput;
+};
+export type OrderUpdateInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    orderType?: Prisma.EnumOrderTypeFieldUpdateOperationsInput | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource;
+    governorate?: Prisma.EnumGovernorateFieldUpdateOperationsInput | $Enums.Governorate;
+    addressDetails?: Prisma.StringFieldUpdateOperationsInput | string;
+    phone?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput;
+    relatedOrder?: Prisma.OrderUpdateOneWithoutFollowUpsNestedInput;
+    followUps?: Prisma.OrderUpdateManyWithoutRelatedOrderNestedInput;
+    items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput;
+};
+export type OrderUncheckedUpdateInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    seq?: Prisma.IntFieldUpdateOperationsInput | number;
+    userId?: Prisma.StringFieldUpdateOperationsInput | string;
+    orderType?: Prisma.EnumOrderTypeFieldUpdateOperationsInput | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource;
+    relatedOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    governorate?: Prisma.EnumGovernorateFieldUpdateOperationsInput | $Enums.Governorate;
+    addressDetails?: Prisma.StringFieldUpdateOperationsInput | string;
+    phone?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    followUps?: Prisma.OrderUncheckedUpdateManyWithoutRelatedOrderNestedInput;
+    items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput;
+};
+export type OrderCreateManyInput = {
+    id?: string;
+    seq?: number;
+    userId: string;
+    orderType: $Enums.OrderType;
+    orderSource?: $Enums.OrderSource;
+    relatedOrderId?: string | null;
+    governorate: $Enums.Governorate;
+    addressDetails: string;
+    phone: string;
+    subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: $Enums.PaymentMethod;
+    status?: $Enums.OrderStatus;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+};
+export type OrderUpdateManyMutationInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    orderType?: Prisma.EnumOrderTypeFieldUpdateOperationsInput | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource;
+    governorate?: Prisma.EnumGovernorateFieldUpdateOperationsInput | $Enums.Governorate;
+    addressDetails?: Prisma.StringFieldUpdateOperationsInput | string;
+    phone?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+};
+export type OrderUncheckedUpdateManyInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    seq?: Prisma.IntFieldUpdateOperationsInput | number;
+    userId?: Prisma.StringFieldUpdateOperationsInput | string;
+    orderType?: Prisma.EnumOrderTypeFieldUpdateOperationsInput | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource;
+    relatedOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    governorate?: Prisma.EnumGovernorateFieldUpdateOperationsInput | $Enums.Governorate;
+    addressDetails?: Prisma.StringFieldUpdateOperationsInput | string;
+    phone?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+};
+export type OrderListRelationFilter = {
+    every?: Prisma.OrderWhereInput;
+    some?: Prisma.OrderWhereInput;
+    none?: Prisma.OrderWhereInput;
+};
+export type OrderOrderByRelationAggregateInput = {
+    _count?: Prisma.SortOrder;
+};
+export type OrderNullableScalarRelationFilter = {
+    is?: Prisma.OrderWhereInput | null;
+    isNot?: Prisma.OrderWhereInput | null;
+};
+export type OrderCountOrderByAggregateInput = {
+    id?: Prisma.SortOrder;
+    seq?: Prisma.SortOrder;
+    userId?: Prisma.SortOrder;
+    orderType?: Prisma.SortOrder;
+    orderSource?: Prisma.SortOrder;
+    relatedOrderId?: Prisma.SortOrder;
+    governorate?: Prisma.SortOrder;
+    addressDetails?: Prisma.SortOrder;
+    phone?: Prisma.SortOrder;
+    subtotal?: Prisma.SortOrder;
+    deliveryFee?: Prisma.SortOrder;
+    grandTotal?: Prisma.SortOrder;
+    paymentMethod?: Prisma.SortOrder;
+    status?: Prisma.SortOrder;
+    createdAt?: Prisma.SortOrder;
+    updatedAt?: Prisma.SortOrder;
+};
+export type OrderAvgOrderByAggregateInput = {
+    seq?: Prisma.SortOrder;
+    subtotal?: Prisma.SortOrder;
+    deliveryFee?: Prisma.SortOrder;
+    grandTotal?: Prisma.SortOrder;
+};
+export type OrderMaxOrderByAggregateInput = {
+    id?: Prisma.SortOrder;
+    seq?: Prisma.SortOrder;
+    userId?: Prisma.SortOrder;
+    orderType?: Prisma.SortOrder;
+    orderSource?: Prisma.SortOrder;
+    relatedOrderId?: Prisma.SortOrder;
+    governorate?: Prisma.SortOrder;
+    addressDetails?: Prisma.SortOrder;
+    phone?: Prisma.SortOrder;
+    subtotal?: Prisma.SortOrder;
+    deliveryFee?: Prisma.SortOrder;
+    grandTotal?: Prisma.SortOrder;
+    paymentMethod?: Prisma.SortOrder;
+    status?: Prisma.SortOrder;
+    createdAt?: Prisma.SortOrder;
+    updatedAt?: Prisma.SortOrder;
+};
+export type OrderMinOrderByAggregateInput = {
+    id?: Prisma.SortOrder;
+    seq?: Prisma.SortOrder;
+    userId?: Prisma.SortOrder;
+    orderType?: Prisma.SortOrder;
+    orderSource?: Prisma.SortOrder;
+    relatedOrderId?: Prisma.SortOrder;
+    governorate?: Prisma.SortOrder;
+    addressDetails?: Prisma.SortOrder;
+    phone?: Prisma.SortOrder;
+    subtotal?: Prisma.SortOrder;
+    deliveryFee?: Prisma.SortOrder;
+    grandTotal?: Prisma.SortOrder;
+    paymentMethod?: Prisma.SortOrder;
+    status?: Prisma.SortOrder;
+    createdAt?: Prisma.SortOrder;
+    updatedAt?: Prisma.SortOrder;
+};
+export type OrderSumOrderByAggregateInput = {
+    seq?: Prisma.SortOrder;
+    subtotal?: Prisma.SortOrder;
+    deliveryFee?: Prisma.SortOrder;
+    grandTotal?: Prisma.SortOrder;
+};
+export type OrderScalarRelationFilter = {
+    is?: Prisma.OrderWhereInput;
+    isNot?: Prisma.OrderWhereInput;
+};
+export type OrderCreateNestedManyWithoutUserInput = {
+    create?: Prisma.XOR<Prisma.OrderCreateWithoutUserInput, Prisma.OrderUncheckedCreateWithoutUserInput> | Prisma.OrderCreateWithoutUserInput[] | Prisma.OrderUncheckedCreateWithoutUserInput[];
+    connectOrCreate?: Prisma.OrderCreateOrConnectWithoutUserInput | Prisma.OrderCreateOrConnectWithoutUserInput[];
+    createMany?: Prisma.OrderCreateManyUserInputEnvelope;
+    connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+};
+export type OrderUncheckedCreateNestedManyWithoutUserInput = {
+    create?: Prisma.XOR<Prisma.OrderCreateWithoutUserInput, Prisma.OrderUncheckedCreateWithoutUserInput> | Prisma.OrderCreateWithoutUserInput[] | Prisma.OrderUncheckedCreateWithoutUserInput[];
+    connectOrCreate?: Prisma.OrderCreateOrConnectWithoutUserInput | Prisma.OrderCreateOrConnectWithoutUserInput[];
+    createMany?: Prisma.OrderCreateManyUserInputEnvelope;
+    connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+};
+export type OrderUpdateManyWithoutUserNestedInput = {
+    create?: Prisma.XOR<Prisma.OrderCreateWithoutUserInput, Prisma.OrderUncheckedCreateWithoutUserInput> | Prisma.OrderCreateWithoutUserInput[] | Prisma.OrderUncheckedCreateWithoutUserInput[];
+    connectOrCreate?: Prisma.OrderCreateOrConnectWithoutUserInput | Prisma.OrderCreateOrConnectWithoutUserInput[];
+    upsert?: Prisma.OrderUpsertWithWhereUniqueWithoutUserInput | Prisma.OrderUpsertWithWhereUniqueWithoutUserInput[];
+    createMany?: Prisma.OrderCreateManyUserInputEnvelope;
+    set?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+    disconnect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+    delete?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+    connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+    update?: Prisma.OrderUpdateWithWhereUniqueWithoutUserInput | Prisma.OrderUpdateWithWhereUniqueWithoutUserInput[];
+    updateMany?: Prisma.OrderUpdateManyWithWhereWithoutUserInput | Prisma.OrderUpdateManyWithWhereWithoutUserInput[];
+    deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[];
+};
+export type OrderUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: Prisma.XOR<Prisma.OrderCreateWithoutUserInput, Prisma.OrderUncheckedCreateWithoutUserInput> | Prisma.OrderCreateWithoutUserInput[] | Prisma.OrderUncheckedCreateWithoutUserInput[];
+    connectOrCreate?: Prisma.OrderCreateOrConnectWithoutUserInput | Prisma.OrderCreateOrConnectWithoutUserInput[];
+    upsert?: Prisma.OrderUpsertWithWhereUniqueWithoutUserInput | Prisma.OrderUpsertWithWhereUniqueWithoutUserInput[];
+    createMany?: Prisma.OrderCreateManyUserInputEnvelope;
+    set?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+    disconnect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+    delete?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+    connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+    update?: Prisma.OrderUpdateWithWhereUniqueWithoutUserInput | Prisma.OrderUpdateWithWhereUniqueWithoutUserInput[];
+    updateMany?: Prisma.OrderUpdateManyWithWhereWithoutUserInput | Prisma.OrderUpdateManyWithWhereWithoutUserInput[];
+    deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[];
+};
+export type OrderCreateNestedOneWithoutFollowUpsInput = {
+    create?: Prisma.XOR<Prisma.OrderCreateWithoutFollowUpsInput, Prisma.OrderUncheckedCreateWithoutFollowUpsInput>;
+    connectOrCreate?: Prisma.OrderCreateOrConnectWithoutFollowUpsInput;
+    connect?: Prisma.OrderWhereUniqueInput;
+};
+export type OrderCreateNestedManyWithoutRelatedOrderInput = {
+    create?: Prisma.XOR<Prisma.OrderCreateWithoutRelatedOrderInput, Prisma.OrderUncheckedCreateWithoutRelatedOrderInput> | Prisma.OrderCreateWithoutRelatedOrderInput[] | Prisma.OrderUncheckedCreateWithoutRelatedOrderInput[];
+    connectOrCreate?: Prisma.OrderCreateOrConnectWithoutRelatedOrderInput | Prisma.OrderCreateOrConnectWithoutRelatedOrderInput[];
+    createMany?: Prisma.OrderCreateManyRelatedOrderInputEnvelope;
+    connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+};
+export type OrderUncheckedCreateNestedManyWithoutRelatedOrderInput = {
+    create?: Prisma.XOR<Prisma.OrderCreateWithoutRelatedOrderInput, Prisma.OrderUncheckedCreateWithoutRelatedOrderInput> | Prisma.OrderCreateWithoutRelatedOrderInput[] | Prisma.OrderUncheckedCreateWithoutRelatedOrderInput[];
+    connectOrCreate?: Prisma.OrderCreateOrConnectWithoutRelatedOrderInput | Prisma.OrderCreateOrConnectWithoutRelatedOrderInput[];
+    createMany?: Prisma.OrderCreateManyRelatedOrderInputEnvelope;
+    connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+};
+export type EnumOrderTypeFieldUpdateOperationsInput = {
+    set?: $Enums.OrderType;
+};
+export type EnumOrderSourceFieldUpdateOperationsInput = {
+    set?: $Enums.OrderSource;
+};
+export type EnumPaymentMethodFieldUpdateOperationsInput = {
+    set?: $Enums.PaymentMethod;
+};
+export type EnumOrderStatusFieldUpdateOperationsInput = {
+    set?: $Enums.OrderStatus;
+};
+export type OrderUpdateOneWithoutFollowUpsNestedInput = {
+    create?: Prisma.XOR<Prisma.OrderCreateWithoutFollowUpsInput, Prisma.OrderUncheckedCreateWithoutFollowUpsInput>;
+    connectOrCreate?: Prisma.OrderCreateOrConnectWithoutFollowUpsInput;
+    upsert?: Prisma.OrderUpsertWithoutFollowUpsInput;
+    disconnect?: Prisma.OrderWhereInput | boolean;
+    delete?: Prisma.OrderWhereInput | boolean;
+    connect?: Prisma.OrderWhereUniqueInput;
+    update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutFollowUpsInput, Prisma.OrderUpdateWithoutFollowUpsInput>, Prisma.OrderUncheckedUpdateWithoutFollowUpsInput>;
+};
+export type OrderUpdateManyWithoutRelatedOrderNestedInput = {
+    create?: Prisma.XOR<Prisma.OrderCreateWithoutRelatedOrderInput, Prisma.OrderUncheckedCreateWithoutRelatedOrderInput> | Prisma.OrderCreateWithoutRelatedOrderInput[] | Prisma.OrderUncheckedCreateWithoutRelatedOrderInput[];
+    connectOrCreate?: Prisma.OrderCreateOrConnectWithoutRelatedOrderInput | Prisma.OrderCreateOrConnectWithoutRelatedOrderInput[];
+    upsert?: Prisma.OrderUpsertWithWhereUniqueWithoutRelatedOrderInput | Prisma.OrderUpsertWithWhereUniqueWithoutRelatedOrderInput[];
+    createMany?: Prisma.OrderCreateManyRelatedOrderInputEnvelope;
+    set?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+    disconnect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+    delete?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+    connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+    update?: Prisma.OrderUpdateWithWhereUniqueWithoutRelatedOrderInput | Prisma.OrderUpdateWithWhereUniqueWithoutRelatedOrderInput[];
+    updateMany?: Prisma.OrderUpdateManyWithWhereWithoutRelatedOrderInput | Prisma.OrderUpdateManyWithWhereWithoutRelatedOrderInput[];
+    deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[];
+};
+export type OrderUncheckedUpdateManyWithoutRelatedOrderNestedInput = {
+    create?: Prisma.XOR<Prisma.OrderCreateWithoutRelatedOrderInput, Prisma.OrderUncheckedCreateWithoutRelatedOrderInput> | Prisma.OrderCreateWithoutRelatedOrderInput[] | Prisma.OrderUncheckedCreateWithoutRelatedOrderInput[];
+    connectOrCreate?: Prisma.OrderCreateOrConnectWithoutRelatedOrderInput | Prisma.OrderCreateOrConnectWithoutRelatedOrderInput[];
+    upsert?: Prisma.OrderUpsertWithWhereUniqueWithoutRelatedOrderInput | Prisma.OrderUpsertWithWhereUniqueWithoutRelatedOrderInput[];
+    createMany?: Prisma.OrderCreateManyRelatedOrderInputEnvelope;
+    set?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+    disconnect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+    delete?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+    connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[];
+    update?: Prisma.OrderUpdateWithWhereUniqueWithoutRelatedOrderInput | Prisma.OrderUpdateWithWhereUniqueWithoutRelatedOrderInput[];
+    updateMany?: Prisma.OrderUpdateManyWithWhereWithoutRelatedOrderInput | Prisma.OrderUpdateManyWithWhereWithoutRelatedOrderInput[];
+    deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[];
+};
+export type OrderCreateNestedOneWithoutItemsInput = {
+    create?: Prisma.XOR<Prisma.OrderCreateWithoutItemsInput, Prisma.OrderUncheckedCreateWithoutItemsInput>;
+    connectOrCreate?: Prisma.OrderCreateOrConnectWithoutItemsInput;
+    connect?: Prisma.OrderWhereUniqueInput;
+};
+export type OrderUpdateOneRequiredWithoutItemsNestedInput = {
+    create?: Prisma.XOR<Prisma.OrderCreateWithoutItemsInput, Prisma.OrderUncheckedCreateWithoutItemsInput>;
+    connectOrCreate?: Prisma.OrderCreateOrConnectWithoutItemsInput;
+    upsert?: Prisma.OrderUpsertWithoutItemsInput;
+    connect?: Prisma.OrderWhereUniqueInput;
+    update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutItemsInput, Prisma.OrderUpdateWithoutItemsInput>, Prisma.OrderUncheckedUpdateWithoutItemsInput>;
+};
+export type OrderCreateWithoutUserInput = {
+    id?: string;
+    seq?: number;
+    orderType: $Enums.OrderType;
+    orderSource?: $Enums.OrderSource;
+    governorate: $Enums.Governorate;
+    addressDetails: string;
+    phone: string;
+    subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: $Enums.PaymentMethod;
+    status?: $Enums.OrderStatus;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    relatedOrder?: Prisma.OrderCreateNestedOneWithoutFollowUpsInput;
+    followUps?: Prisma.OrderCreateNestedManyWithoutRelatedOrderInput;
+    items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput;
+};
+export type OrderUncheckedCreateWithoutUserInput = {
+    id?: string;
+    seq?: number;
+    orderType: $Enums.OrderType;
+    orderSource?: $Enums.OrderSource;
+    relatedOrderId?: string | null;
+    governorate: $Enums.Governorate;
+    addressDetails: string;
+    phone: string;
+    subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: $Enums.PaymentMethod;
+    status?: $Enums.OrderStatus;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    followUps?: Prisma.OrderUncheckedCreateNestedManyWithoutRelatedOrderInput;
+    items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput;
+};
+export type OrderCreateOrConnectWithoutUserInput = {
+    where: Prisma.OrderWhereUniqueInput;
+    create: Prisma.XOR<Prisma.OrderCreateWithoutUserInput, Prisma.OrderUncheckedCreateWithoutUserInput>;
+};
+export type OrderCreateManyUserInputEnvelope = {
+    data: Prisma.OrderCreateManyUserInput | Prisma.OrderCreateManyUserInput[];
+    skipDuplicates?: boolean;
+};
+export type OrderUpsertWithWhereUniqueWithoutUserInput = {
+    where: Prisma.OrderWhereUniqueInput;
+    update: Prisma.XOR<Prisma.OrderUpdateWithoutUserInput, Prisma.OrderUncheckedUpdateWithoutUserInput>;
+    create: Prisma.XOR<Prisma.OrderCreateWithoutUserInput, Prisma.OrderUncheckedCreateWithoutUserInput>;
+};
+export type OrderUpdateWithWhereUniqueWithoutUserInput = {
+    where: Prisma.OrderWhereUniqueInput;
+    data: Prisma.XOR<Prisma.OrderUpdateWithoutUserInput, Prisma.OrderUncheckedUpdateWithoutUserInput>;
+};
+export type OrderUpdateManyWithWhereWithoutUserInput = {
+    where: Prisma.OrderScalarWhereInput;
+    data: Prisma.XOR<Prisma.OrderUpdateManyMutationInput, Prisma.OrderUncheckedUpdateManyWithoutUserInput>;
+};
+export type OrderScalarWhereInput = {
+    AND?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[];
+    OR?: Prisma.OrderScalarWhereInput[];
+    NOT?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[];
+    id?: Prisma.UuidFilter<"Order"> | string;
+    seq?: Prisma.IntFilter<"Order"> | number;
+    userId?: Prisma.UuidFilter<"Order"> | string;
+    orderType?: Prisma.EnumOrderTypeFilter<"Order"> | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceFilter<"Order"> | $Enums.OrderSource;
+    relatedOrderId?: Prisma.UuidNullableFilter<"Order"> | string | null;
+    governorate?: Prisma.EnumGovernorateFilter<"Order"> | $Enums.Governorate;
+    addressDetails?: Prisma.StringFilter<"Order"> | string;
+    phone?: Prisma.StringFilter<"Order"> | string;
+    subtotal?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalFilter<"Order"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodFilter<"Order"> | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string;
+    updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string;
+};
+export type OrderCreateWithoutFollowUpsInput = {
+    id?: string;
+    seq?: number;
+    orderType: $Enums.OrderType;
+    orderSource?: $Enums.OrderSource;
+    governorate: $Enums.Governorate;
+    addressDetails: string;
+    phone: string;
+    subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: $Enums.PaymentMethod;
+    status?: $Enums.OrderStatus;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    user: Prisma.UserCreateNestedOneWithoutOrdersInput;
+    relatedOrder?: Prisma.OrderCreateNestedOneWithoutFollowUpsInput;
+    items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput;
+};
+export type OrderUncheckedCreateWithoutFollowUpsInput = {
+    id?: string;
+    seq?: number;
+    userId: string;
+    orderType: $Enums.OrderType;
+    orderSource?: $Enums.OrderSource;
+    relatedOrderId?: string | null;
+    governorate: $Enums.Governorate;
+    addressDetails: string;
+    phone: string;
+    subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: $Enums.PaymentMethod;
+    status?: $Enums.OrderStatus;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput;
+};
+export type OrderCreateOrConnectWithoutFollowUpsInput = {
+    where: Prisma.OrderWhereUniqueInput;
+    create: Prisma.XOR<Prisma.OrderCreateWithoutFollowUpsInput, Prisma.OrderUncheckedCreateWithoutFollowUpsInput>;
+};
+export type OrderCreateWithoutRelatedOrderInput = {
+    id?: string;
+    seq?: number;
+    orderType: $Enums.OrderType;
+    orderSource?: $Enums.OrderSource;
+    governorate: $Enums.Governorate;
+    addressDetails: string;
+    phone: string;
+    subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: $Enums.PaymentMethod;
+    status?: $Enums.OrderStatus;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    user: Prisma.UserCreateNestedOneWithoutOrdersInput;
+    followUps?: Prisma.OrderCreateNestedManyWithoutRelatedOrderInput;
+    items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput;
+};
+export type OrderUncheckedCreateWithoutRelatedOrderInput = {
+    id?: string;
+    seq?: number;
+    userId: string;
+    orderType: $Enums.OrderType;
+    orderSource?: $Enums.OrderSource;
+    governorate: $Enums.Governorate;
+    addressDetails: string;
+    phone: string;
+    subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: $Enums.PaymentMethod;
+    status?: $Enums.OrderStatus;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    followUps?: Prisma.OrderUncheckedCreateNestedManyWithoutRelatedOrderInput;
+    items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput;
+};
+export type OrderCreateOrConnectWithoutRelatedOrderInput = {
+    where: Prisma.OrderWhereUniqueInput;
+    create: Prisma.XOR<Prisma.OrderCreateWithoutRelatedOrderInput, Prisma.OrderUncheckedCreateWithoutRelatedOrderInput>;
+};
+export type OrderCreateManyRelatedOrderInputEnvelope = {
+    data: Prisma.OrderCreateManyRelatedOrderInput | Prisma.OrderCreateManyRelatedOrderInput[];
+    skipDuplicates?: boolean;
+};
+export type OrderUpsertWithoutFollowUpsInput = {
+    update: Prisma.XOR<Prisma.OrderUpdateWithoutFollowUpsInput, Prisma.OrderUncheckedUpdateWithoutFollowUpsInput>;
+    create: Prisma.XOR<Prisma.OrderCreateWithoutFollowUpsInput, Prisma.OrderUncheckedCreateWithoutFollowUpsInput>;
+    where?: Prisma.OrderWhereInput;
+};
+export type OrderUpdateToOneWithWhereWithoutFollowUpsInput = {
+    where?: Prisma.OrderWhereInput;
+    data: Prisma.XOR<Prisma.OrderUpdateWithoutFollowUpsInput, Prisma.OrderUncheckedUpdateWithoutFollowUpsInput>;
+};
+export type OrderUpdateWithoutFollowUpsInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    orderType?: Prisma.EnumOrderTypeFieldUpdateOperationsInput | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource;
+    governorate?: Prisma.EnumGovernorateFieldUpdateOperationsInput | $Enums.Governorate;
+    addressDetails?: Prisma.StringFieldUpdateOperationsInput | string;
+    phone?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput;
+    relatedOrder?: Prisma.OrderUpdateOneWithoutFollowUpsNestedInput;
+    items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput;
+};
+export type OrderUncheckedUpdateWithoutFollowUpsInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    seq?: Prisma.IntFieldUpdateOperationsInput | number;
+    userId?: Prisma.StringFieldUpdateOperationsInput | string;
+    orderType?: Prisma.EnumOrderTypeFieldUpdateOperationsInput | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource;
+    relatedOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    governorate?: Prisma.EnumGovernorateFieldUpdateOperationsInput | $Enums.Governorate;
+    addressDetails?: Prisma.StringFieldUpdateOperationsInput | string;
+    phone?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput;
+};
+export type OrderUpsertWithWhereUniqueWithoutRelatedOrderInput = {
+    where: Prisma.OrderWhereUniqueInput;
+    update: Prisma.XOR<Prisma.OrderUpdateWithoutRelatedOrderInput, Prisma.OrderUncheckedUpdateWithoutRelatedOrderInput>;
+    create: Prisma.XOR<Prisma.OrderCreateWithoutRelatedOrderInput, Prisma.OrderUncheckedCreateWithoutRelatedOrderInput>;
+};
+export type OrderUpdateWithWhereUniqueWithoutRelatedOrderInput = {
+    where: Prisma.OrderWhereUniqueInput;
+    data: Prisma.XOR<Prisma.OrderUpdateWithoutRelatedOrderInput, Prisma.OrderUncheckedUpdateWithoutRelatedOrderInput>;
+};
+export type OrderUpdateManyWithWhereWithoutRelatedOrderInput = {
+    where: Prisma.OrderScalarWhereInput;
+    data: Prisma.XOR<Prisma.OrderUpdateManyMutationInput, Prisma.OrderUncheckedUpdateManyWithoutRelatedOrderInput>;
+};
+export type OrderCreateWithoutItemsInput = {
+    id?: string;
+    seq?: number;
+    orderType: $Enums.OrderType;
+    orderSource?: $Enums.OrderSource;
+    governorate: $Enums.Governorate;
+    addressDetails: string;
+    phone: string;
+    subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: $Enums.PaymentMethod;
+    status?: $Enums.OrderStatus;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    user: Prisma.UserCreateNestedOneWithoutOrdersInput;
+    relatedOrder?: Prisma.OrderCreateNestedOneWithoutFollowUpsInput;
+    followUps?: Prisma.OrderCreateNestedManyWithoutRelatedOrderInput;
+};
+export type OrderUncheckedCreateWithoutItemsInput = {
+    id?: string;
+    seq?: number;
+    userId: string;
+    orderType: $Enums.OrderType;
+    orderSource?: $Enums.OrderSource;
+    relatedOrderId?: string | null;
+    governorate: $Enums.Governorate;
+    addressDetails: string;
+    phone: string;
+    subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: $Enums.PaymentMethod;
+    status?: $Enums.OrderStatus;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+    followUps?: Prisma.OrderUncheckedCreateNestedManyWithoutRelatedOrderInput;
+};
+export type OrderCreateOrConnectWithoutItemsInput = {
+    where: Prisma.OrderWhereUniqueInput;
+    create: Prisma.XOR<Prisma.OrderCreateWithoutItemsInput, Prisma.OrderUncheckedCreateWithoutItemsInput>;
+};
+export type OrderUpsertWithoutItemsInput = {
+    update: Prisma.XOR<Prisma.OrderUpdateWithoutItemsInput, Prisma.OrderUncheckedUpdateWithoutItemsInput>;
+    create: Prisma.XOR<Prisma.OrderCreateWithoutItemsInput, Prisma.OrderUncheckedCreateWithoutItemsInput>;
+    where?: Prisma.OrderWhereInput;
+};
+export type OrderUpdateToOneWithWhereWithoutItemsInput = {
+    where?: Prisma.OrderWhereInput;
+    data: Prisma.XOR<Prisma.OrderUpdateWithoutItemsInput, Prisma.OrderUncheckedUpdateWithoutItemsInput>;
+};
+export type OrderUpdateWithoutItemsInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    orderType?: Prisma.EnumOrderTypeFieldUpdateOperationsInput | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource;
+    governorate?: Prisma.EnumGovernorateFieldUpdateOperationsInput | $Enums.Governorate;
+    addressDetails?: Prisma.StringFieldUpdateOperationsInput | string;
+    phone?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput;
+    relatedOrder?: Prisma.OrderUpdateOneWithoutFollowUpsNestedInput;
+    followUps?: Prisma.OrderUpdateManyWithoutRelatedOrderNestedInput;
+};
+export type OrderUncheckedUpdateWithoutItemsInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    seq?: Prisma.IntFieldUpdateOperationsInput | number;
+    userId?: Prisma.StringFieldUpdateOperationsInput | string;
+    orderType?: Prisma.EnumOrderTypeFieldUpdateOperationsInput | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource;
+    relatedOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    governorate?: Prisma.EnumGovernorateFieldUpdateOperationsInput | $Enums.Governorate;
+    addressDetails?: Prisma.StringFieldUpdateOperationsInput | string;
+    phone?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    followUps?: Prisma.OrderUncheckedUpdateManyWithoutRelatedOrderNestedInput;
+};
+export type OrderCreateManyUserInput = {
+    id?: string;
+    seq?: number;
+    orderType: $Enums.OrderType;
+    orderSource?: $Enums.OrderSource;
+    relatedOrderId?: string | null;
+    governorate: $Enums.Governorate;
+    addressDetails: string;
+    phone: string;
+    subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: $Enums.PaymentMethod;
+    status?: $Enums.OrderStatus;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+};
+export type OrderUpdateWithoutUserInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    orderType?: Prisma.EnumOrderTypeFieldUpdateOperationsInput | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource;
+    governorate?: Prisma.EnumGovernorateFieldUpdateOperationsInput | $Enums.Governorate;
+    addressDetails?: Prisma.StringFieldUpdateOperationsInput | string;
+    phone?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    relatedOrder?: Prisma.OrderUpdateOneWithoutFollowUpsNestedInput;
+    followUps?: Prisma.OrderUpdateManyWithoutRelatedOrderNestedInput;
+    items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput;
+};
+export type OrderUncheckedUpdateWithoutUserInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    seq?: Prisma.IntFieldUpdateOperationsInput | number;
+    orderType?: Prisma.EnumOrderTypeFieldUpdateOperationsInput | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource;
+    relatedOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    governorate?: Prisma.EnumGovernorateFieldUpdateOperationsInput | $Enums.Governorate;
+    addressDetails?: Prisma.StringFieldUpdateOperationsInput | string;
+    phone?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    followUps?: Prisma.OrderUncheckedUpdateManyWithoutRelatedOrderNestedInput;
+    items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput;
+};
+export type OrderUncheckedUpdateManyWithoutUserInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    seq?: Prisma.IntFieldUpdateOperationsInput | number;
+    orderType?: Prisma.EnumOrderTypeFieldUpdateOperationsInput | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource;
+    relatedOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+    governorate?: Prisma.EnumGovernorateFieldUpdateOperationsInput | $Enums.Governorate;
+    addressDetails?: Prisma.StringFieldUpdateOperationsInput | string;
+    phone?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+};
+export type OrderCreateManyRelatedOrderInput = {
+    id?: string;
+    seq?: number;
+    userId: string;
+    orderType: $Enums.OrderType;
+    orderSource?: $Enums.OrderSource;
+    governorate: $Enums.Governorate;
+    addressDetails: string;
+    phone: string;
+    subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: $Enums.PaymentMethod;
+    status?: $Enums.OrderStatus;
+    createdAt?: Date | string;
+    updatedAt?: Date | string;
+};
+export type OrderUpdateWithoutRelatedOrderInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    orderType?: Prisma.EnumOrderTypeFieldUpdateOperationsInput | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource;
+    governorate?: Prisma.EnumGovernorateFieldUpdateOperationsInput | $Enums.Governorate;
+    addressDetails?: Prisma.StringFieldUpdateOperationsInput | string;
+    phone?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    user?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput;
+    followUps?: Prisma.OrderUpdateManyWithoutRelatedOrderNestedInput;
+    items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput;
+};
+export type OrderUncheckedUpdateWithoutRelatedOrderInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    seq?: Prisma.IntFieldUpdateOperationsInput | number;
+    userId?: Prisma.StringFieldUpdateOperationsInput | string;
+    orderType?: Prisma.EnumOrderTypeFieldUpdateOperationsInput | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource;
+    governorate?: Prisma.EnumGovernorateFieldUpdateOperationsInput | $Enums.Governorate;
+    addressDetails?: Prisma.StringFieldUpdateOperationsInput | string;
+    phone?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    followUps?: Prisma.OrderUncheckedUpdateManyWithoutRelatedOrderNestedInput;
+    items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput;
+};
+export type OrderUncheckedUpdateManyWithoutRelatedOrderInput = {
+    id?: Prisma.StringFieldUpdateOperationsInput | string;
+    seq?: Prisma.IntFieldUpdateOperationsInput | number;
+    userId?: Prisma.StringFieldUpdateOperationsInput | string;
+    orderType?: Prisma.EnumOrderTypeFieldUpdateOperationsInput | $Enums.OrderType;
+    orderSource?: Prisma.EnumOrderSourceFieldUpdateOperationsInput | $Enums.OrderSource;
+    governorate?: Prisma.EnumGovernorateFieldUpdateOperationsInput | $Enums.Governorate;
+    addressDetails?: Prisma.StringFieldUpdateOperationsInput | string;
+    phone?: Prisma.StringFieldUpdateOperationsInput | string;
+    subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    deliveryFee?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    grandTotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod;
+    status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus;
+    createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+    updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+};
+export type OrderCountOutputType = {
+    followUps: number;
+    items: number;
+};
+export type OrderCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    followUps?: boolean | OrderCountOutputTypeCountFollowUpsArgs;
+    items?: boolean | OrderCountOutputTypeCountItemsArgs;
+};
+export type OrderCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.OrderCountOutputTypeSelect<ExtArgs> | null;
+};
+export type OrderCountOutputTypeCountFollowUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.OrderWhereInput;
+};
+export type OrderCountOutputTypeCountItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.OrderItemWhereInput;
+};
+export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+    id?: boolean;
+    seq?: boolean;
+    userId?: boolean;
+    orderType?: boolean;
+    orderSource?: boolean;
+    relatedOrderId?: boolean;
+    governorate?: boolean;
+    addressDetails?: boolean;
+    phone?: boolean;
+    subtotal?: boolean;
+    deliveryFee?: boolean;
+    grandTotal?: boolean;
+    paymentMethod?: boolean;
+    status?: boolean;
+    createdAt?: boolean;
+    updatedAt?: boolean;
+    user?: boolean | Prisma.UserDefaultArgs<ExtArgs>;
+    relatedOrder?: boolean | Prisma.Order$relatedOrderArgs<ExtArgs>;
+    followUps?: boolean | Prisma.Order$followUpsArgs<ExtArgs>;
+    items?: boolean | Prisma.Order$itemsArgs<ExtArgs>;
+    _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>;
+}, ExtArgs["result"]["order"]>;
+export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+    id?: boolean;
+    seq?: boolean;
+    userId?: boolean;
+    orderType?: boolean;
+    orderSource?: boolean;
+    relatedOrderId?: boolean;
+    governorate?: boolean;
+    addressDetails?: boolean;
+    phone?: boolean;
+    subtotal?: boolean;
+    deliveryFee?: boolean;
+    grandTotal?: boolean;
+    paymentMethod?: boolean;
+    status?: boolean;
+    createdAt?: boolean;
+    updatedAt?: boolean;
+    user?: boolean | Prisma.UserDefaultArgs<ExtArgs>;
+    relatedOrder?: boolean | Prisma.Order$relatedOrderArgs<ExtArgs>;
+}, ExtArgs["result"]["order"]>;
+export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+    id?: boolean;
+    seq?: boolean;
+    userId?: boolean;
+    orderType?: boolean;
+    orderSource?: boolean;
+    relatedOrderId?: boolean;
+    governorate?: boolean;
+    addressDetails?: boolean;
+    phone?: boolean;
+    subtotal?: boolean;
+    deliveryFee?: boolean;
+    grandTotal?: boolean;
+    paymentMethod?: boolean;
+    status?: boolean;
+    createdAt?: boolean;
+    updatedAt?: boolean;
+    user?: boolean | Prisma.UserDefaultArgs<ExtArgs>;
+    relatedOrder?: boolean | Prisma.Order$relatedOrderArgs<ExtArgs>;
+}, ExtArgs["result"]["order"]>;
+export type OrderSelectScalar = {
+    id?: boolean;
+    seq?: boolean;
+    userId?: boolean;
+    orderType?: boolean;
+    orderSource?: boolean;
+    relatedOrderId?: boolean;
+    governorate?: boolean;
+    addressDetails?: boolean;
+    phone?: boolean;
+    subtotal?: boolean;
+    deliveryFee?: boolean;
+    grandTotal?: boolean;
+    paymentMethod?: boolean;
+    status?: boolean;
+    createdAt?: boolean;
+    updatedAt?: boolean;
+};
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seq" | "userId" | "orderType" | "orderSource" | "relatedOrderId" | "governorate" | "addressDetails" | "phone" | "subtotal" | "deliveryFee" | "grandTotal" | "paymentMethod" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>;
+export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    user?: boolean | Prisma.UserDefaultArgs<ExtArgs>;
+    relatedOrder?: boolean | Prisma.Order$relatedOrderArgs<ExtArgs>;
+    followUps?: boolean | Prisma.Order$followUpsArgs<ExtArgs>;
+    items?: boolean | Prisma.Order$itemsArgs<ExtArgs>;
+    _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>;
+};
+export type OrderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    user?: boolean | Prisma.UserDefaultArgs<ExtArgs>;
+    relatedOrder?: boolean | Prisma.Order$relatedOrderArgs<ExtArgs>;
+};
+export type OrderIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    user?: boolean | Prisma.UserDefaultArgs<ExtArgs>;
+    relatedOrder?: boolean | Prisma.Order$relatedOrderArgs<ExtArgs>;
+};
+export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    name: "Order";
+    objects: {
+        user: Prisma.$UserPayload<ExtArgs>;
+        relatedOrder: Prisma.$OrderPayload<ExtArgs> | null;
+        followUps: Prisma.$OrderPayload<ExtArgs>[];
+        items: Prisma.$OrderItemPayload<ExtArgs>[];
+    };
+    scalars: runtime.Types.Extensions.GetPayloadResult<{
+        id: string;
+        seq: number;
+        userId: string;
+        orderType: $Enums.OrderType;
+        orderSource: $Enums.OrderSource;
+        relatedOrderId: string | null;
+        governorate: $Enums.Governorate;
+        addressDetails: string;
+        phone: string;
+        subtotal: runtime.Decimal;
+        deliveryFee: runtime.Decimal;
+        grandTotal: runtime.Decimal;
+        paymentMethod: $Enums.PaymentMethod;
+        status: $Enums.OrderStatus;
+        createdAt: Date;
+        updatedAt: Date;
+    }, ExtArgs["result"]["order"]>;
+    composites: {};
+};
+export type OrderGetPayload<S extends boolean | null | undefined | OrderDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$OrderPayload, S>;
+export type OrderCountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = Omit<OrderFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+    select?: OrderCountAggregateInputType | true;
+};
+export interface OrderDelegate<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: {
+        types: Prisma.TypeMap<ExtArgs>['model']['Order'];
+        meta: {
+            name: 'Order';
+        };
+    };
+    findUnique<T extends OrderFindUniqueArgs>(args: Prisma.SelectSubset<T, OrderFindUniqueArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>;
+    findUniqueOrThrow<T extends OrderFindUniqueOrThrowArgs>(args: Prisma.SelectSubset<T, OrderFindUniqueOrThrowArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>;
+    findFirst<T extends OrderFindFirstArgs>(args?: Prisma.SelectSubset<T, OrderFindFirstArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>;
+    findFirstOrThrow<T extends OrderFindFirstOrThrowArgs>(args?: Prisma.SelectSubset<T, OrderFindFirstOrThrowArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>;
+    findMany<T extends OrderFindManyArgs>(args?: Prisma.SelectSubset<T, OrderFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>;
+    create<T extends OrderCreateArgs>(args: Prisma.SelectSubset<T, OrderCreateArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>;
+    createMany<T extends OrderCreateManyArgs>(args?: Prisma.SelectSubset<T, OrderCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>;
+    createManyAndReturn<T extends OrderCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, OrderCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>;
+    delete<T extends OrderDeleteArgs>(args: Prisma.SelectSubset<T, OrderDeleteArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>;
+    update<T extends OrderUpdateArgs>(args: Prisma.SelectSubset<T, OrderUpdateArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>;
+    deleteMany<T extends OrderDeleteManyArgs>(args?: Prisma.SelectSubset<T, OrderDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>;
+    updateMany<T extends OrderUpdateManyArgs>(args: Prisma.SelectSubset<T, OrderUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>;
+    updateManyAndReturn<T extends OrderUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, OrderUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>;
+    upsert<T extends OrderUpsertArgs>(args: Prisma.SelectSubset<T, OrderUpsertArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>;
+    count<T extends OrderCountArgs>(args?: Prisma.Subset<T, OrderCountArgs>): Prisma.PrismaPromise<T extends runtime.Types.Utils.Record<'select', any> ? T['select'] extends true ? number : Prisma.GetScalarType<T['select'], OrderCountAggregateOutputType> : number>;
+    aggregate<T extends OrderAggregateArgs>(args: Prisma.Subset<T, OrderAggregateArgs>): Prisma.PrismaPromise<GetOrderAggregateType<T>>;
+    groupBy<T extends OrderGroupByArgs, HasSelectOrTake extends Prisma.Or<Prisma.Extends<'skip', Prisma.Keys<T>>, Prisma.Extends<'take', Prisma.Keys<T>>>, OrderByArg extends Prisma.True extends HasSelectOrTake ? {
+        orderBy: OrderGroupByArgs['orderBy'];
+    } : {
+        orderBy?: OrderGroupByArgs['orderBy'];
+    }, OrderFields extends Prisma.ExcludeUnderscoreKeys<Prisma.Keys<Prisma.MaybeTupleToUnion<T['orderBy']>>>, ByFields extends Prisma.MaybeTupleToUnion<T['by']>, ByValid extends Prisma.Has<ByFields, OrderFields>, HavingFields extends Prisma.GetHavingFields<T['having']>, HavingValid extends Prisma.Has<ByFields, HavingFields>, ByEmpty extends T['by'] extends never[] ? Prisma.True : Prisma.False, InputErrors extends ByEmpty extends Prisma.True ? `Error: "by" must not be empty.` : HavingValid extends Prisma.False ? {
+        [P in HavingFields]: P extends ByFields ? never : P extends string ? `Error: Field "${P}" used in "having" needs to be provided in "by".` : [
+            Error,
+            'Field ',
+            P,
+            ` in "having" needs to be provided in "by"`
+        ];
+    }[HavingFields] : 'take' extends Prisma.Keys<T> ? 'orderBy' extends Prisma.Keys<T> ? ByValid extends Prisma.True ? {} : {
+        [P in OrderFields]: P extends ByFields ? never : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`;
+    }[OrderFields] : 'Error: If you provide "take", you also need to provide "orderBy"' : 'skip' extends Prisma.Keys<T> ? 'orderBy' extends Prisma.Keys<T> ? ByValid extends Prisma.True ? {} : {
+        [P in OrderFields]: P extends ByFields ? never : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`;
+    }[OrderFields] : 'Error: If you provide "skip", you also need to provide "orderBy"' : ByValid extends Prisma.True ? {} : {
+        [P in OrderFields]: P extends ByFields ? never : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`;
+    }[OrderFields]>(args: Prisma.SubsetIntersection<T, OrderGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetOrderGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>;
+    readonly fields: OrderFieldRefs;
+}
+export interface Prisma__OrderClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise";
+    user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>;
+    relatedOrder<T extends Prisma.Order$relatedOrderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$relatedOrderArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>;
+    followUps<T extends Prisma.Order$followUpsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$followUpsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
+    items<T extends Prisma.Order$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>;
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): runtime.Types.Utils.JsPromise<TResult1 | TResult2>;
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): runtime.Types.Utils.JsPromise<T | TResult>;
+    finally(onfinally?: (() => void) | undefined | null): runtime.Types.Utils.JsPromise<T>;
+}
+export interface OrderFieldRefs {
+    readonly id: Prisma.FieldRef<"Order", 'String'>;
+    readonly seq: Prisma.FieldRef<"Order", 'Int'>;
+    readonly userId: Prisma.FieldRef<"Order", 'String'>;
+    readonly orderType: Prisma.FieldRef<"Order", 'OrderType'>;
+    readonly orderSource: Prisma.FieldRef<"Order", 'OrderSource'>;
+    readonly relatedOrderId: Prisma.FieldRef<"Order", 'String'>;
+    readonly governorate: Prisma.FieldRef<"Order", 'Governorate'>;
+    readonly addressDetails: Prisma.FieldRef<"Order", 'String'>;
+    readonly phone: Prisma.FieldRef<"Order", 'String'>;
+    readonly subtotal: Prisma.FieldRef<"Order", 'Decimal'>;
+    readonly deliveryFee: Prisma.FieldRef<"Order", 'Decimal'>;
+    readonly grandTotal: Prisma.FieldRef<"Order", 'Decimal'>;
+    readonly paymentMethod: Prisma.FieldRef<"Order", 'PaymentMethod'>;
+    readonly status: Prisma.FieldRef<"Order", 'OrderStatus'>;
+    readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>;
+    readonly updatedAt: Prisma.FieldRef<"Order", 'DateTime'>;
+}
+export type OrderFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.OrderSelect<ExtArgs> | null;
+    omit?: Prisma.OrderOmit<ExtArgs> | null;
+    include?: Prisma.OrderInclude<ExtArgs> | null;
+    where: Prisma.OrderWhereUniqueInput;
+};
+export type OrderFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.OrderSelect<ExtArgs> | null;
+    omit?: Prisma.OrderOmit<ExtArgs> | null;
+    include?: Prisma.OrderInclude<ExtArgs> | null;
+    where: Prisma.OrderWhereUniqueInput;
+};
+export type OrderFindFirstArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.OrderSelect<ExtArgs> | null;
+    omit?: Prisma.OrderOmit<ExtArgs> | null;
+    include?: Prisma.OrderInclude<ExtArgs> | null;
+    where?: Prisma.OrderWhereInput;
+    orderBy?: Prisma.OrderOrderByWithRelationInput | Prisma.OrderOrderByWithRelationInput[];
+    cursor?: Prisma.OrderWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    distinct?: Prisma.OrderScalarFieldEnum | Prisma.OrderScalarFieldEnum[];
+};
+export type OrderFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.OrderSelect<ExtArgs> | null;
+    omit?: Prisma.OrderOmit<ExtArgs> | null;
+    include?: Prisma.OrderInclude<ExtArgs> | null;
+    where?: Prisma.OrderWhereInput;
+    orderBy?: Prisma.OrderOrderByWithRelationInput | Prisma.OrderOrderByWithRelationInput[];
+    cursor?: Prisma.OrderWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    distinct?: Prisma.OrderScalarFieldEnum | Prisma.OrderScalarFieldEnum[];
+};
+export type OrderFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.OrderSelect<ExtArgs> | null;
+    omit?: Prisma.OrderOmit<ExtArgs> | null;
+    include?: Prisma.OrderInclude<ExtArgs> | null;
+    where?: Prisma.OrderWhereInput;
+    orderBy?: Prisma.OrderOrderByWithRelationInput | Prisma.OrderOrderByWithRelationInput[];
+    cursor?: Prisma.OrderWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    distinct?: Prisma.OrderScalarFieldEnum | Prisma.OrderScalarFieldEnum[];
+};
+export type OrderCreateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.OrderSelect<ExtArgs> | null;
+    omit?: Prisma.OrderOmit<ExtArgs> | null;
+    include?: Prisma.OrderInclude<ExtArgs> | null;
+    data: Prisma.XOR<Prisma.OrderCreateInput, Prisma.OrderUncheckedCreateInput>;
+};
+export type OrderCreateManyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    data: Prisma.OrderCreateManyInput | Prisma.OrderCreateManyInput[];
+    skipDuplicates?: boolean;
+};
+export type OrderCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.OrderSelectCreateManyAndReturn<ExtArgs> | null;
+    omit?: Prisma.OrderOmit<ExtArgs> | null;
+    data: Prisma.OrderCreateManyInput | Prisma.OrderCreateManyInput[];
+    skipDuplicates?: boolean;
+    include?: Prisma.OrderIncludeCreateManyAndReturn<ExtArgs> | null;
+};
+export type OrderUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.OrderSelect<ExtArgs> | null;
+    omit?: Prisma.OrderOmit<ExtArgs> | null;
+    include?: Prisma.OrderInclude<ExtArgs> | null;
+    data: Prisma.XOR<Prisma.OrderUpdateInput, Prisma.OrderUncheckedUpdateInput>;
+    where: Prisma.OrderWhereUniqueInput;
+};
+export type OrderUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    data: Prisma.XOR<Prisma.OrderUpdateManyMutationInput, Prisma.OrderUncheckedUpdateManyInput>;
+    where?: Prisma.OrderWhereInput;
+    limit?: number;
+};
+export type OrderUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.OrderSelectUpdateManyAndReturn<ExtArgs> | null;
+    omit?: Prisma.OrderOmit<ExtArgs> | null;
+    data: Prisma.XOR<Prisma.OrderUpdateManyMutationInput, Prisma.OrderUncheckedUpdateManyInput>;
+    where?: Prisma.OrderWhereInput;
+    limit?: number;
+    include?: Prisma.OrderIncludeUpdateManyAndReturn<ExtArgs> | null;
+};
+export type OrderUpsertArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.OrderSelect<ExtArgs> | null;
+    omit?: Prisma.OrderOmit<ExtArgs> | null;
+    include?: Prisma.OrderInclude<ExtArgs> | null;
+    where: Prisma.OrderWhereUniqueInput;
+    create: Prisma.XOR<Prisma.OrderCreateInput, Prisma.OrderUncheckedCreateInput>;
+    update: Prisma.XOR<Prisma.OrderUpdateInput, Prisma.OrderUncheckedUpdateInput>;
+};
+export type OrderDeleteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.OrderSelect<ExtArgs> | null;
+    omit?: Prisma.OrderOmit<ExtArgs> | null;
+    include?: Prisma.OrderInclude<ExtArgs> | null;
+    where: Prisma.OrderWhereUniqueInput;
+};
+export type OrderDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    where?: Prisma.OrderWhereInput;
+    limit?: number;
+};
+export type Order$relatedOrderArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.OrderSelect<ExtArgs> | null;
+    omit?: Prisma.OrderOmit<ExtArgs> | null;
+    include?: Prisma.OrderInclude<ExtArgs> | null;
+    where?: Prisma.OrderWhereInput;
+};
+export type Order$followUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.OrderSelect<ExtArgs> | null;
+    omit?: Prisma.OrderOmit<ExtArgs> | null;
+    include?: Prisma.OrderInclude<ExtArgs> | null;
+    where?: Prisma.OrderWhereInput;
+    orderBy?: Prisma.OrderOrderByWithRelationInput | Prisma.OrderOrderByWithRelationInput[];
+    cursor?: Prisma.OrderWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    distinct?: Prisma.OrderScalarFieldEnum | Prisma.OrderScalarFieldEnum[];
+};
+export type Order$itemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.OrderItemSelect<ExtArgs> | null;
+    omit?: Prisma.OrderItemOmit<ExtArgs> | null;
+    include?: Prisma.OrderItemInclude<ExtArgs> | null;
+    where?: Prisma.OrderItemWhereInput;
+    orderBy?: Prisma.OrderItemOrderByWithRelationInput | Prisma.OrderItemOrderByWithRelationInput[];
+    cursor?: Prisma.OrderItemWhereUniqueInput;
+    take?: number;
+    skip?: number;
+    distinct?: Prisma.OrderItemScalarFieldEnum | Prisma.OrderItemScalarFieldEnum[];
+};
+export type OrderDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+    select?: Prisma.OrderSelect<ExtArgs> | null;
+    omit?: Prisma.OrderOmit<ExtArgs> | null;
+    include?: Prisma.OrderInclude<ExtArgs> | null;
+};
