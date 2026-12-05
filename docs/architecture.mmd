@@ -1,0 +1,25 @@
+flowchart TB
+    Client[Web / Mobile Client] --> API[NestJS REST API]
+    API --> Guard[Throttling + Admin Guard]
+    Guard --> Pipe[DTO Validation]
+    Pipe --> Modules
+    subgraph Modules[NestJS Modules]
+      Auth[Auth]
+      Users[Users]
+      Categories[Categories]
+      Products[Products]
+      Orders[Orders]
+      Uploads[Uploads]
+      Stats[Stats]
+      Events[Events]
+    end
+    Auth --> Prisma[Prisma Service]
+    Users --> Prisma
+    Categories --> Prisma
+    Products --> Prisma
+    Orders --> Prisma
+    Stats --> Prisma
+    Events --> Prisma
+    Uploads --> Files[Upload Storage]
+    Prisma --> DB[(PostgreSQL)]
+    API --> Docs[Swagger UI]

@@ -1,0 +1,55 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Dorak API",
+    "description": "OpenAPI starter document for the Dorak REST API. Export the complete document from the running NestJS Swagger setup for the exact controller routes and DTO schemas.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000/api/v1",
+      "description": "Local development"
+    },
+    {
+      "url": "https://dorakapi-production.up.railway.app/api/v1",
+      "description": "Production"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Users"
+    },
+    {
+      "name": "Categories"
+    },
+    {
+      "name": "Products"
+    },
+    {
+      "name": "Orders"
+    },
+    {
+      "name": "Uploads"
+    },
+    {
+      "name": "Stats"
+    },
+    {
+      "name": "Events"
+    }
+  ],
+  "paths": {},
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Paste the access token without the Bearer prefix."
+      }
+    }
+  }
+}

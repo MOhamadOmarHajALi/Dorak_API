@@ -1,114 +1,300 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# DORAK API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+REST API backend for **DORAK**, a platform for board-game packages, individual strategy games, rentals, purchases, order management, and event / business requests.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Technology Stack
 
-## Description
+- **Backend:** NestJS 12, TypeScript
+- **Database:** PostgreSQL
+- **ORM:** Prisma 7
+- **Authentication:** JWT access tokens and refresh-token sessions
+- **Validation:** `class-validator`, `class-transformer`
+- **API documentation:** Swagger / OpenAPI
+- **Security and operations:** Helmet, request throttling, centralized exception handling
+- **Testing:** Vitest and Supertest
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Architecture
 
-## Project setup
+The application follows a modular NestJS architecture. HTTP requests enter through the global `/api/v1` prefix, pass through validation, exception handling, throttling and authorization, then reach the relevant feature module. Feature services use Prisma to access PostgreSQL.
 
-```bash
-$ npm install
+```mermaid
+flowchart TB
+    Client["Web / Mobile Client"] --> API["NestJS REST API<br/>/api/v1"]
+    API --> Guards["Global Guards<br/>Throttling + Admin Area"]
+    Guards --> Validation["Validation Pipe"]
+    Validation --> Modules
+
+    subgraph Modules["NestJS Feature Modules"]
+      Auth["Auth Module"]
+      Users["Users Module"]
+      Categories["Categories Module"]
+      Products["Products Module"]
+      Orders["Orders Module"]
+      Uploads["Uploads Module"]
+      Stats["Stats Module"]
+      Events["Events Module"]
+    end
+
+    Auth --> Prisma["Prisma Service"]
+    Users --> Prisma
+    Categories --> Prisma
+    Products --> Prisma
+    Orders --> Prisma
+    Stats --> Prisma
+    Events --> Prisma
+    Uploads --> Storage["Local Upload Storage"]
+    Prisma --> DB[("PostgreSQL")]
+    API --> Swagger["Swagger UI<br/>/api/v1/docs"]
 ```
 
-## Compile and run the project
+### Request lifecycle
 
-```bash
-# development
-$ npm run start
+1. Client sends an HTTP request to `/api/v1/...`.
+2. CORS policy controls which browser origins may access the API.
+3. Global throttling and the admin-area guard apply request protection.
+4. DTO validation runs through the configured global validation pipe.
+5. The matching controller delegates business logic to its service.
+6. Prisma reads or updates PostgreSQL.
+7. The API returns a JSON response; centralized exception handling formats errors.
 
-# watch mode
-$ npm run start:dev
+## Main Modules
 
-# production mode
-$ npm run start:prod
+| Module | Responsibility |
+|---|---|
+| Auth | Login, JWT authentication, refresh-token sessions and logout flows |
+| Users | User account administration |
+| Categories | Product category management |
+| Products | Product catalog, packages, strategy games and availability |
+| Orders | Rental / purchase orders and order items |
+| Uploads | Static upload handling |
+| Stats | Administrative statistics |
+| Events | Event and B2B request management |
+| Prisma | Database access |
+
+## Database ERD
+
+The diagram below is based on the checked-in Prisma schema (`prisma/schema.prisma`).
+
+```mermaid
+erDiagram
+    User ||--o{ Session : has
+    User ||--o{ Order : places
+    Category ||--o{ Product : contains
+    Product ||--o{ PackageGame : includes
+    Product ||--o{ OrderItem : referenced_by
+    PackageGame o|--o{ OrderItem : selected_in
+    Order ||--|{ OrderItem : contains
+    Order o|--o{ Order : follow_up
+
+    User {
+      uuid id PK
+      string firstName
+      string lastName
+      date dateOfBirth
+      string phone
+      string email
+      enum governorate
+      string passwordHash
+      enum role
+      datetime deletedAt
+    }
+    Session {
+      uuid id PK
+      uuid userId FK
+      string refreshHash
+      string prevRefreshHash
+      datetime expiresAt
+      datetime absoluteExpiresAt
+      datetime revokedAt
+    }
+    Category {
+      uuid id PK
+      string name
+      string slug
+    }
+    Product {
+      uuid id PK
+      uuid categoryId FK
+      enum productType
+      string name
+      string slug
+      int ageMin
+      int playersMin
+      int playersMax
+      int playTime
+      decimal rentalPrice
+      decimal purchasePrice
+      int totalQuantity
+      int availableQuantity
+      boolean isActive
+    }
+    PackageGame {
+      uuid id PK
+      uuid productId FK
+      int slotOrder
+      string name
+      decimal singlePurchasePrice
+    }
+    Order {
+      uuid id PK
+      int seq
+      uuid userId FK
+      uuid relatedOrderId FK
+      enum orderType
+      enum orderSource
+      enum status
+      decimal subtotal
+      decimal deliveryFee
+      decimal grandTotal
+    }
+    OrderItem {
+      uuid id PK
+      uuid orderId FK
+      uuid productId FK
+      uuid packageGameId FK
+      string snapshotTitle
+      decimal unitPriceSnapshot
+    }
+    EventRequest {
+      uuid id PK
+      string name
+      string organization
+      enum requestType
+      int estimatedPeople
+      date requestedDate
+      enum status
+    }
 ```
 
-## Run tests
+> `EventRequest` is an independent request entity and has no foreign-key relationship in the current Prisma schema. Database-level partial unique indexes and other SQL migration constraints may also exist outside the Prisma model declarations.
+
+## API Documentation (Swagger)
+
+When the API is running, open:
+
+- Local: `http://localhost:3000/api/v1/docs`
+- Production: `https://dorakapi-production.up.railway.app/api/v1/docs`
+
+Swagger UI is configured in `src/main.ts` and uses Bearer JWT authentication. The OpenAPI snapshot file is available at [`docs/swagger.json`](docs/swagger.json).
+
+**Important:** The committed JSON file is a starter OpenAPI document. To publish an exact endpoint-by-endpoint snapshot, export the document generated by the running application after all controllers and DTOs are loaded. The live Swagger UI is the source of truth.
+
+## Getting Started
+
+### Requirements
+
+- Node.js (compatible with the project runtime)
+- npm
+- PostgreSQL
+
+### Installation
 
 ```bash
-# unit tests
-$ npm run test
+git clone https://github.com/MOhamadOmarHajALi/Dorak_API.git
+cd Dorak_API
+npm install
+```
 
-# e2e tests
-$ npm run test:e2e
+### Environment variables
 
-# test coverage
-$ npm run test:cov
+Create a `.env` file based on `.example.env` and fill in the values for your environment. Never commit real secrets.
+
+Typical configuration includes:
+
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/dorak_db"
+JWT_ACCESS_SECRET="replace-with-a-long-random-secret-at-least-32-characters"
+CORS_ORIGINS="http://localhost:3000"
+SERVER_PORT=3000
+```
+
+Use the exact variable names and additional required settings from `.example.env`.
+
+### Database
+
+```bash
+npx prisma migrate deploy
+npx prisma generate
+npm run db:seed
+```
+
+For local development, use the migration workflow configured for your environment. Review the seed script before running demo or reset seed commands.
+
+### Run
+
+```bash
+# Development with watch mode
+npm run start:dev
+
+# Production build
+npm run build
+npm run start:prod
+```
+
+## Useful Commands
+
+| Command | Description |
+|---|---|
+| `npm run start:dev` | Start in watch mode |
+| `npm run build` | Build the application |
+| `npm run start:prod` | Run compiled application |
+| `npm run lint` | Lint source and tests |
+| `npm run test` | Run unit tests |
+| `npm run test:e2e` | Run end-to-end tests |
+| `npm run test:cov` | Run tests with coverage |
+| `npm run db:seed` | Run the configured database seed |
+
+## Security Notes
+
+- Keep JWT secrets and database credentials outside source control.
+- Configure `CORS_ORIGINS` with the exact frontend origins used in each environment.
+- Use HTTPS in production.
+- Protect administrative routes with the project's authentication and authorization guards.
+- Refresh tokens are stored as hashes in the session model; do not log raw tokens.
+- Review upload restrictions and reverse-proxy settings before production deployment.
+
+## Repository Structure
+
+```text
+.
+├── prisma/
+│   ├── migrations/
+│   ├── schema.prisma
+│   └── seed.ts
+├── src/
+│   ├── auth/
+│   ├── categories/
+│   ├── common/
+│   ├── events/
+│   ├── orders/
+│   ├── prisma/
+│   ├── products/
+│   ├── stats/
+│   ├── uploads/
+│   └── users/
+├── test/
+├── docs/
+│   └── swagger.json
+└── README.md
 ```
 
 ## Deployment
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+The production API has been configured at:
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+`https://dorakapi-production.up.railway.app`
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+Set production environment variables in the hosting provider, run database migrations as part of deployment, and ensure the frontend origin is included in `CORS_ORIGINS`.
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## Author
 
-## Observability
+**Mohammad Omar Haj Ali**
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+- GitHub: [MOhamadOmarHajALi](https://github.com/MOhamadOmarHajALi)
+- Repository: [Dorak_API](https://github.com/MOhamadOmarHajALi/Dorak_API)
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+## Diagram files
 
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observer](https://observer.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- Architecture source: [`docs/architecture.mmd`](docs/architecture.mmd)
+- ERD image: ![DORAK ERD](docs/erd.svg)
