@@ -1,3 +1,4 @@
+
 import { Injectable } from '@nestjs/common';
 import { GOVERNORATES } from '../common/config/governorates.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -9,35 +10,94 @@ import { QuoteDto } from './dto/create-order.dto.js';
 export class CartService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** تسعير وتحقق فقط: لا يحجز مخزوناً. تعتمد عليه الـ Drawer وC-04 */
   async quote(dto: QuoteDto) {
-    const products = await this.prisma.product.findMany({ where: { id: { in: dto.items.map((i) => i.productId) } } });
+
+    // 1. جلب المنتجات من قاعدة البيانات
+    const productIds = dto.items.map(item => item.productId);
+
+    const products = await this.prisma.product.findMany({
+      where: {
+        id: { in: productIds }
+      }
+    });
+
+    // 2. التحقق من المنتجات
     const { lines, issues } = evaluateCart(dto.items, products);
 
-    for (const l of lines) {
-      if (l.product.availableQuantity <= 0) issues.push({ productId: l.product.id, code: 'out_of_stock' });
+    // 3. التحقق من توفر المخزون
+    for (const line of lines) {
+      if (line.product.availableQuantity <= 0) {
+        issues.push({
+          productId: line.product.id,
+          code: 'out_of_stock'
+        });
+      }
     }
-    const bad = new Set(issues.map((i) => i.productId));
-    const valid = lines.filter((l) => !bad.has(l.product.id));
 
-    const sum = (type: 'rent' | 'buy') =>
-      valid.filter((l) => l.type === type).reduce((s, l) => s.add(l.unitPrice), new Prisma.Decimal(0)).toNumber();
-    const rentSubtotal = sum('rent');
-    const buySubtotal = sum('buy');
+    // 4. استبعاد المنتجات التي تحتوي على أخطاء
+    const badIds = new Set(
+      issues.map(issue => issue.productId)
+    );
+
+    const validItems = lines.filter(
+      line => !badIds.has(line.product.id)
+    );
+
+    // 5. حساب مجموع الإيجار
+    const rentSubtotal = validItems
+      .filter(item => item.type === 'rent')
+      .reduce(
+        (total, item) => total.add(item.unitPrice),
+        new Prisma.Decimal(0)
+      )
+      .toNumber();
+
+    // 6. حساب مجموع الشراء
+    const buySubtotal = validItems
+      .filter(item => item.type === 'buy')
+      .reduce(
+        (total, item) => total.add(item.unitPrice),
+        new Prisma.Decimal(0)
+      )
+      .toNumber();
+
+    // 7. حساب المجموع
     const subtotal = rentSubtotal + buySubtotal;
-    // رسم توصيل واحد حتى لو انقسم الطلب إلى إيجار وشراء
-    const deliveryFee = dto.governorate && valid.length ? GOVERNORATES[dto.governorate].deliveryFee : null;
 
+    // 8. حساب رسوم التوصيل
+    let deliveryFee = null;
+
+    if (dto.governorate && validItems.length > 0) {
+      deliveryFee = GOVERNORATES[dto.governorate].deliveryFee;
+    }
+
+    // 9. تجهيز المنتجات للواجهة الأمامية
+    const items = validItems.map(line => ({
+      productId: line.product.id,
+      slug: line.product.slug,
+      title: line.product.name,
+      productType: line.product.productType,
+      type: line.type,
+      unitPrice: line.unitPrice.toNumber(),
+      cover: Array.isArray(line.product.images)
+  ? (line.product.images[0] ?? null)
+  : null
+    }));
+
+    // 10. إرجاع النتيجة
     return {
-      items: valid.map((l) => ({
-        productId: l.product.id, slug: l.product.slug, title: l.product.name, productType: l.product.productType,
-        type: l.type, unitPrice: l.unitPrice.toNumber(),
-        cover: Array.isArray(l.product.images) ? (l.product.images[0] ?? null) : null,
-      })),
+      items,
       issues,
-      rentSubtotal, buySubtotal, subtotal, deliveryFee,
-      grandTotal: deliveryFee === null ? null : subtotal + deliveryFee,
-      canCheckout: issues.length === 0 && valid.length > 0,
+      rentSubtotal,
+      buySubtotal,
+      subtotal,
+      deliveryFee,
+
+      grandTotal: deliveryFee === null
+        ? null
+        : subtotal + deliveryFee,
+
+      canCheckout: issues.length === 0 && validItems.length > 0
     };
   }
 }

@@ -1,28 +1,88 @@
+
 import { Prisma } from '../generated/prisma/client.js';
 import type { OrderType, Product } from '../generated/prisma/client.js';
 
-export interface CartLine { product: Product; type: OrderType; unitPrice: Prisma.Decimal }
-export interface CartIssue {
-  productId: string;
-  code: 'not_found' | 'inactive' | 'package_buy_not_allowed' | 'duplicate_product' | 'out_of_stock';
+// شكل المنتج المقبول في السلة
+export interface CartLine {
+  product: Product;
+  type: OrderType;
+  unitPrice: Prisma.Decimal;
 }
 
-export function evaluateCart(items: { productId: string; type: OrderType }[], products: Product[]) {
-  const byId = new Map(products.map((p) => [p.id, p]));
-  const seen = new Set<string>();
+// شكل الخطأ
+export interface CartIssue {
+  productId: string;
+  code:
+    | 'not_found'
+    | 'inactive'
+    | 'package_buy_not_allowed'
+    | 'duplicate_product'
+    | 'out_of_stock';
+}
+
+// فحص السلة
+export function evaluateCart(
+  items: { productId: string; type: OrderType }[],
+  products: Product[],
+) {
   const lines: CartLine[] = [];
   const issues: CartIssue[] = [];
 
-  for (const it of items) {
-    if (seen.has(it.productId)) { issues.push({ productId: it.productId, code: 'duplicate_product' }); continue; }
-    seen.add(it.productId);
+  for (const item of items) {
 
-    const p = byId.get(it.productId);
-    if (!p) issues.push({ productId: it.productId, code: 'not_found' });
-    else if (!p.isActive) issues.push({ productId: p.id, code: 'inactive' });
-    // الباقة تُستأجر فقط من الكتالوج، والشراء يكون بعد التجربة
-    else if (p.productType === 'package' && it.type === 'buy') issues.push({ productId: p.id, code: 'package_buy_not_allowed' });
-    else lines.push({ product: p, type: it.type, unitPrice: it.type === 'rent' ? p.rentalPrice : p.purchasePrice });
+    // البحث عن المنتج
+    const product = products.find(
+      p => p.id === item.productId,
+    );
+
+    // المنتج غير موجود
+    if (!product) {
+      issues.push({
+        productId: item.productId,
+        code: 'not_found',
+      });
+      continue;
+    }
+
+    // المنتج مكرر
+    if (lines.some(line => line.product.id === product.id)) {
+      issues.push({
+        productId: product.id,
+        code: 'duplicate_product',
+      });
+      continue;
+    }
+
+    // المنتج غير فعال
+    if (!product.isActive) {
+      issues.push({
+        productId: product.id,
+        code: 'inactive',
+      });
+      continue;
+    }
+
+    // منع شراء الباقة
+    if (product.productType === 'package' && item.type === 'buy') {
+      issues.push({
+        productId: product.id,
+        code: 'package_buy_not_allowed',
+      });
+      continue;
+    }
+
+    // تحديد السعر
+    const price = item.type === 'rent'
+      ? product.rentalPrice
+      : product.purchasePrice;
+
+    // إضافة المنتج للسلة
+    lines.push({
+      product,
+      type: item.type,
+      unitPrice: price,
+    });
   }
+
   return { lines, issues };
 }

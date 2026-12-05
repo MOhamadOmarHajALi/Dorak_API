@@ -20,8 +20,8 @@ const UPLOAD_MSG = 'مسار الصورة غير صالح، ارفعها عبر 
 export class PackageGameDto {
   @trim() @IsString() @MinLength(2) @MaxLength(180) name: string;
   @trim() @IsString() @MinLength(2) @MaxLength(1000) description: string;
-@IsOptional() @IsString() @Matches(UPLOAD_REF, { message: UPLOAD_MSG })
-imageUrl?: string;
+  @IsOptional() @IsString() @Matches(UPLOAD_REF, { message: UPLOAD_MSG })
+  imageUrl?: string;
   @IsOptional() @IsUrl({ require_protocol: true }) @MaxLength(500) rulesVideoUrl?: string;
   @IsOptional() @IsString() @MaxLength(5000) guideText?: string;
   @strings(120, 50) componentsChecklist: string[];

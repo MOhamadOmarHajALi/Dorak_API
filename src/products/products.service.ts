@@ -1,324 +1,895 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+
+import { Prisma } from '../generated/prisma/client.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+import {
+  CreateProductDto,
+  ListAdminProductsQuery,
+  ListProductsQuery,
+  UpdateProductDto,
+} from './dto/products.dto.js';
+
 import { paginated, toSkipTake } from '../common/utils/paginate.js';
 import { slugify } from '../common/utils/slugify.js';
-import { Prisma, ProductType } from '../generated/prisma/client.js';
-import { PrismaService } from '../prisma/prisma.service.js';
-import {
-  CreateProductDto, ListAdminProductsQuery, ListProductsQuery, PackageGameDto, ProductFieldsDto, UpdateProductDto,
-} from './dto/products.dto.js';
 import { ACTIVE_STATUSES } from '../orders/orders.constants.js';
 import { UploadsService } from '../uploads/uploads.service.js';
 
-const NOT_FOUND = { code: 'product_not_found', message: 'المنتج غير موجود' };
-const num = (d: Prisma.Decimal) => d.toNumber();
-const imagesOf = (p: { images: Prisma.JsonValue }) => (Array.isArray(p.images) ? (p.images as string[]) : []);
+// رسالة المنتج غير الموجود
+const NOT_FOUND = {
+  code: 'product_not_found',
+  message: 'المنتج غير موجود',
+};
 
+// البيانات المطلوبة لبطاقة المنتج
 const CARD_INCLUDE = {
-  category: { select: { name: true, slug: true } },
-  games: { select: { slotOrder: true, name: true }, orderBy: { slotOrder: 'asc' } },
+  category: {
+    select: {
+      name: true,
+      slug: true,
+    },
+  },
+  games: {
+    select: {
+      slotOrder: true,
+      name: true,
+    },
+    orderBy: {
+      slotOrder: 'asc',
+    },
+  },
 } satisfies Prisma.ProductInclude;
+
+// البيانات الكاملة للمنتج
 const FULL_INCLUDE = {
-  category: { select: { id: true, name: true, slug: true } },
-  games: { orderBy: { slotOrder: 'asc' } },
+  category: {
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+    },
+  },
+  games: {
+    orderBy: {
+      slotOrder: 'asc',
+    },
+  },
 } satisfies Prisma.ProductInclude;
 
-type Card = Prisma.ProductGetPayload<{ include: typeof CARD_INCLUDE }>;
-type Full = Prisma.ProductGetPayload<{ include: typeof FULL_INCLUDE }>;
+type CardProduct = Prisma.ProductGetPayload<{
+  include: typeof CARD_INCLUDE;
+}>;
 
-function toCard(p: Card) {
-  return {
-    id: p.id, slug: p.slug, name: p.name, productType: p.productType, category: p.category,
-    cover: imagesOf(p)[0] ?? null,
-    rentalPrice: num(p.rentalPrice), purchasePrice: num(p.purchasePrice),
-    ageMin: p.ageMin, playersMin: p.playersMin, playersMax: p.playersMax, playTime: p.playTime,
-    available: p.availableQuantity > 0,
-    games: p.games.map((g) => ({ slot: g.slotOrder, name: g.name })),
-  };
-}
-
-function toDetail(p: Full) {
-  return {
-    id: p.id, slug: p.slug, name: p.name, productType: p.productType,
-    category: { name: p.category.name, slug: p.category.slug },
-    description: p.description, images: imagesOf(p),
-    rentalPrice: num(p.rentalPrice), purchasePrice: num(p.purchasePrice),
-    ageMin: p.ageMin, playersMin: p.playersMin, playersMax: p.playersMax, playTime: p.playTime,
-    available: p.availableQuantity > 0,
-    rulesVideoUrl: p.rulesVideoUrl,
-    games: p.games.map((g) => ({
-      slot: g.slotOrder, name: g.name, description: g.description, imageUrl: g.imageUrl,
-      rulesVideoUrl: g.rulesVideoUrl, singlePurchasePrice: num(g.singlePurchasePrice),
-    })),
-  };
-}
-
-function toAdmin(p: Full) {
-  return {
-    ...toDetail(p),
-    categoryId: p.category.id,
-    guideText: p.guideText, componentsChecklist: p.componentsChecklist,
-    totalQuantity: p.totalQuantity, availableQuantity: p.availableQuantity, isActive: p.isActive,
-    createdAt: p.createdAt, updatedAt: p.updatedAt,
-    games: p.games.map((g) => ({
-      id: g.id, slot: g.slotOrder, name: g.name, description: g.description, imageUrl: g.imageUrl,
-      rulesVideoUrl: g.rulesVideoUrl, guideText: g.guideText, componentsChecklist: g.componentsChecklist,
-      singlePurchasePrice: num(g.singlePurchasePrice),
-    })),
-  };
-}
-
-const gameData = (g: PackageGameDto, slot: number) => ({
-  slotOrder: slot, name: g.name, description: g.description, imageUrl: g.imageUrl ?? null,
-  rulesVideoUrl: g.rulesVideoUrl ?? null, guideText: g.guideText ?? null,
-  componentsChecklist: g.componentsChecklist, singlePurchasePrice: g.singlePurchasePrice,
-});
+type FullProduct = Prisma.ProductGetPayload<{
+  include: typeof FULL_INCLUDE;
+}>;
 
 @Injectable()
 export class ProductsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly uploads: UploadsService,
+  ) {}
 
-  constructor(private readonly prisma: PrismaService, private readonly uploads: UploadsService) { }
-  // ================================================================ عام
+  // ==========================================
+  // 1. عرض المنتجات العامة
+  // ==========================================
+
   async listPublic(q: ListProductsQuery) {
     const where: Prisma.ProductWhereInput = {
       isActive: true,
-      ...(q.type && { productType: q.type }),
-      ...(q.category && { category: { slug: q.category } }),
-      ...(q.players !== undefined && { playersMin: { lte: q.players }, playersMax: { gte: q.players } }),
-      ...(q.age !== undefined && { ageMin: { lte: q.age } }),
-      ...(q.available && { availableQuantity: { gt: 0 } }),
-      ...(q.q && {
-        OR: [
-          { name: { contains: q.q, mode: 'insensitive' } },
-          { games: { some: { name: { contains: q.q, mode: 'insensitive' } } } },   // البحث بأسماء الألعاب الصغيرة
-        ],
-      }),
     };
-    const orderBy: Prisma.ProductOrderByWithRelationInput =
-      q.sort === 'price_asc' ? { rentalPrice: 'asc' } : q.sort === 'price_desc' ? { rentalPrice: 'desc' } : { createdAt: 'desc' };
+
+    if (q.type) {
+      where.productType = q.type;
+    }
+
+    if (q.category) {
+      where.category = { slug: q.category };
+    }
+
+    if (q.players !== undefined) {
+      where.playersMin = { lte: q.players };
+      where.playersMax = { gte: q.players };
+    }
+
+    if (q.age !== undefined) {
+      where.ageMin = { lte: q.age };
+    }
+
+    if (q.available) {
+      where.availableQuantity = { gt: 0 };
+    }
+
+    if (q.q) {
+      where.OR = [
+        {
+          name: {
+            contains: q.q,
+            mode: 'insensitive',
+          },
+        },
+        {
+          games: {
+            some: {
+              name: {
+                contains: q.q,
+                mode: 'insensitive',
+              },
+            },
+          },
+        },
+      ];
+    }
+
+    let orderBy: Prisma.ProductOrderByWithRelationInput = {
+      createdAt: 'desc',
+    };
+
+    if (q.sort === 'price_asc') {
+      orderBy = { rentalPrice: 'asc' };
+    }
+
+    if (q.sort === 'price_desc') {
+      orderBy = { rentalPrice: 'desc' };
+    }
 
     const [rows, total] = await this.prisma.$transaction([
-      this.prisma.product.findMany({ where, orderBy, ...toSkipTake(q), include: CARD_INCLUDE }),
+      this.prisma.product.findMany({
+        where,
+        orderBy,
+        ...toSkipTake(q),
+        include: CARD_INCLUDE,
+      }),
       this.prisma.product.count({ where }),
     ]);
-    return paginated(rows.map(toCard), total, q);
-  }
 
-  async detailPublic(slug: string) {
-    const p = await this.prisma.product.findFirst({ where: { slug, isActive: true }, include: FULL_INCLUDE });
-    if (!p) throw new NotFoundException(NOT_FOUND);
-    return toDetail(p);
-  }
+    const items = rows.map((p: CardProduct) => {
+      const images = Array.isArray(p.images)
+        ? (p.images as string[])
+        : [];
 
-  async alternatives(id: string) {
-    const p = await this.prisma.product.findFirst({
-      where: { id, isActive: true },
-      select: { id: true, productType: true, categoryId: true },
-    });
-    if (!p) throw new NotFoundException(NOT_FOUND);
-
-    const rows = await this.prisma.product.findMany({
-      where: {
-        id: { not: p.id }, isActive: true, productType: p.productType,
-        categoryId: p.categoryId, availableQuantity: { gt: 0 },
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 3,
-      include: CARD_INCLUDE,
-    });
-    return rows.map(toCard);
-  }
-
-  /** صفحة QR: تعمل حتى للمنتج المحذوف ناعماً (البوكس بيد العميل) */
-  async box(slug: string) {
-    const p = await this.prisma.product.findUnique({
-      where: { slug },
-      include: { games: { orderBy: { slotOrder: 'asc' } } },
-    });
-    if (!p) throw new NotFoundException(NOT_FOUND);
-
-    if (p.productType === 'package') {
       return {
-        productType: p.productType, name: p.name, slug: p.slug,
-        games: p.games.map((g) => ({
-          slot: g.slotOrder, name: g.name, description: g.description, imageUrl: g.imageUrl,
-          rulesVideoUrl: g.rulesVideoUrl, guideText: g.guideText, componentsChecklist: g.componentsChecklist,
+        id: p.id,
+        slug: p.slug,
+        name: p.name,
+        productType: p.productType,
+        category: p.category,
+        cover: images[0] ?? null,
+        rentalPrice: p.rentalPrice.toNumber(),
+        purchasePrice: p.purchasePrice.toNumber(),
+        ageMin: p.ageMin,
+        playersMin: p.playersMin,
+        playersMax: p.playersMax,
+        playTime: p.playTime,
+        available: p.availableQuantity > 0,
+
+        games: p.games.map((game) => ({
+          slot: game.slotOrder,
+          name: game.name,
         })),
       };
-    }
-    return {
-      productType: p.productType, name: p.name, slug: p.slug,
-      rulesVideoUrl: p.rulesVideoUrl, guideText: p.guideText, componentsChecklist: p.componentsChecklist,
-    };
-  }
+    });
 
-  // ================================================================ أدمن
-  async listAdmin(q: ListAdminProductsQuery) {
-    const where: Prisma.ProductWhereInput = {
-      ...(q.includeInactive ? {} : { isActive: true }),
-      ...(q.type && { productType: q.type }),
-      ...(q.categoryId && { categoryId: q.categoryId }),
-      ...(q.q && {
-        OR: [
-          { name: { contains: q.q, mode: 'insensitive' } },
-          { games: { some: { name: { contains: q.q, mode: 'insensitive' } } } },
-        ],
-      }),
-    };
-    const [rows, total] = await this.prisma.$transaction([
-      this.prisma.product.findMany({ where, orderBy: { createdAt: 'desc' }, ...toSkipTake(q), include: CARD_INCLUDE }),
-      this.prisma.product.count({ where }),
-    ]);
-    const items = rows.map((p) => ({
-      ...toCard(p), totalQuantity: p.totalQuantity, availableQuantity: p.availableQuantity, isActive: p.isActive,
-    }));
     return paginated(items, total, q);
   }
 
-  async findAdmin(id: string) {
-    const p = await this.prisma.product.findUnique({ where: { id }, include: FULL_INCLUDE });
-    if (!p) throw new NotFoundException(NOT_FOUND);
-    return toAdmin(p);
+  // ==========================================
+  // 2. تفاصيل منتج واحد
+  // ==========================================
+
+  async detailPublic(slug: string) {
+    const product = await this.prisma.product.findFirst({
+      where: {
+        slug,
+        isActive: true,
+      },
+      include: FULL_INCLUDE,
+    });
+
+    if (!product) {
+      throw new NotFoundException(NOT_FOUND);
+    }
+
+    const images = Array.isArray(product.images)
+      ? (product.images as string[])
+      : [];
+
+    return {
+      id: product.id,
+      slug: product.slug,
+      name: product.name,
+      productType: product.productType,
+
+      category: {
+        name: product.category.name,
+        slug: product.category.slug,
+      },
+
+      description: product.description,
+      images,
+
+      rentalPrice: product.rentalPrice.toNumber(),
+      purchasePrice: product.purchasePrice.toNumber(),
+
+      ageMin: product.ageMin,
+      playersMin: product.playersMin,
+      playersMax: product.playersMax,
+      playTime: product.playTime,
+
+      available: product.availableQuantity > 0,
+      rulesVideoUrl: product.rulesVideoUrl,
+
+      games: product.games.map((game) => ({
+        slot: game.slotOrder,
+        name: game.name,
+        description: game.description,
+        imageUrl: game.imageUrl,
+        rulesVideoUrl: game.rulesVideoUrl,
+        singlePurchasePrice: game.singlePurchasePrice.toNumber(),
+      })),
+    };
   }
+
+  // ==========================================
+  // 3. المنتجات البديلة
+  // ==========================================
+
+  async alternatives(id: string) {
+    const current = await this.prisma.product.findFirst({
+      where: {
+        id,
+        isActive: true,
+      },
+      select: {
+        id: true,
+        productType: true,
+        categoryId: true,
+      },
+    });
+
+    if (!current) {
+      throw new NotFoundException(NOT_FOUND);
+    }
+
+    const products = await this.prisma.product.findMany({
+      where: {
+        id: { not: current.id },
+        isActive: true,
+        productType: current.productType,
+        categoryId: current.categoryId,
+        availableQuantity: { gt: 0 },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+      take: 3,
+      include: CARD_INCLUDE,
+    });
+
+    return products.map((p: CardProduct) => {
+      const images = Array.isArray(p.images)
+        ? (p.images as string[])
+        : [];
+
+      return {
+        id: p.id,
+        slug: p.slug,
+        name: p.name,
+        productType: p.productType,
+        category: p.category,
+        cover: images[0] ?? null,
+        rentalPrice: p.rentalPrice.toNumber(),
+        purchasePrice: p.purchasePrice.toNumber(),
+        ageMin: p.ageMin,
+        playersMin: p.playersMin,
+        playersMax: p.playersMax,
+        playTime: p.playTime,
+        available: p.availableQuantity > 0,
+
+        games: p.games.map((game) => ({
+          slot: game.slotOrder,
+          name: game.name,
+        })),
+      };
+    });
+  }
+
+  // ==========================================
+  // 4. محتويات صندوق المنتج
+  // ==========================================
+
+  async box(slug: string) {
+    const product = await this.prisma.product.findUnique({
+      where: { slug },
+      include: {
+        games: {
+          orderBy: {
+            slotOrder: 'asc',
+          },
+        },
+      },
+    });
+
+    if (!product) {
+      throw new NotFoundException(NOT_FOUND);
+    }
+
+    if (product.productType === 'package') {
+      return {
+        productType: product.productType,
+        name: product.name,
+        slug: product.slug,
+
+        games: product.games.map((game) => ({
+          slot: game.slotOrder,
+          name: game.name,
+          description: game.description,
+          imageUrl: game.imageUrl,
+          rulesVideoUrl: game.rulesVideoUrl,
+          guideText: game.guideText,
+          componentsChecklist: game.componentsChecklist,
+        })),
+      };
+    }
+
+    return {
+      productType: product.productType,
+      name: product.name,
+      slug: product.slug,
+      rulesVideoUrl: product.rulesVideoUrl,
+      guideText: product.guideText,
+      componentsChecklist: product.componentsChecklist,
+    };
+  }
+
+  // ==========================================
+  // 5. عرض المنتجات في لوحة الإدارة
+  // ==========================================
+
+  async listAdmin(q: ListAdminProductsQuery) {
+    const where: Prisma.ProductWhereInput = {};
+
+    if (!q.includeInactive) {
+      where.isActive = true;
+    }
+
+    if (q.type) {
+      where.productType = q.type;
+    }
+
+    if (q.categoryId) {
+      where.categoryId = q.categoryId;
+    }
+
+    if (q.q) {
+      where.OR = [
+        {
+          name: {
+            contains: q.q,
+            mode: 'insensitive',
+          },
+        },
+        {
+          games: {
+            some: {
+              name: {
+                contains: q.q,
+                mode: 'insensitive',
+              },
+            },
+          },
+        },
+      ];
+    }
+
+    const [rows, total] = await this.prisma.$transaction([
+      this.prisma.product.findMany({
+        where,
+        orderBy: {
+          createdAt: 'desc',
+        },
+        ...toSkipTake(q),
+        include: CARD_INCLUDE,
+      }),
+      this.prisma.product.count({ where }),
+    ]);
+
+    const items = rows.map((p: CardProduct) => {
+      const images = Array.isArray(p.images)
+        ? (p.images as string[])
+        : [];
+
+      return {
+        id: p.id,
+        slug: p.slug,
+        name: p.name,
+        productType: p.productType,
+        category: p.category,
+        cover: images[0] ?? null,
+        rentalPrice: p.rentalPrice.toNumber(),
+        purchasePrice: p.purchasePrice.toNumber(),
+        ageMin: p.ageMin,
+        playersMin: p.playersMin,
+        playersMax: p.playersMax,
+        playTime: p.playTime,
+        available: p.availableQuantity > 0,
+
+        games: p.games.map((game) => ({
+          slot: game.slotOrder,
+          name: game.name,
+        })),
+
+        totalQuantity: p.totalQuantity,
+        availableQuantity: p.availableQuantity,
+        isActive: p.isActive,
+      };
+    });
+
+    return paginated(items, total, q);
+  }
+
+  // ==========================================
+  // 6. تفاصيل المنتج في لوحة الإدارة
+  // ==========================================
+
+  async findAdmin(id: string) {
+    const product: FullProduct | null =
+      await this.prisma.product.findUnique({
+        where: { id },
+        include: FULL_INCLUDE,
+      });
+
+    if (!product) {
+      throw new NotFoundException(NOT_FOUND);
+    }
+
+    const images = Array.isArray(product.images)
+      ? (product.images as string[])
+      : [];
+
+    return {
+      id: product.id,
+      slug: product.slug,
+      name: product.name,
+      productType: product.productType,
+
+      category: {
+        name: product.category.name,
+        slug: product.category.slug,
+      },
+
+      categoryId: product.category.id,
+      description: product.description,
+      images,
+
+      rentalPrice: product.rentalPrice.toNumber(),
+      purchasePrice: product.purchasePrice.toNumber(),
+
+      ageMin: product.ageMin,
+      playersMin: product.playersMin,
+      playersMax: product.playersMax,
+      playTime: product.playTime,
+
+      available: product.availableQuantity > 0,
+
+      rulesVideoUrl: product.rulesVideoUrl,
+      guideText: product.guideText,
+      componentsChecklist: product.componentsChecklist,
+
+      totalQuantity: product.totalQuantity,
+      availableQuantity: product.availableQuantity,
+      isActive: product.isActive,
+
+      createdAt: product.createdAt,
+      updatedAt: product.updatedAt,
+
+      games: product.games.map((game) => ({
+        id: game.id,
+        slot: game.slotOrder,
+        name: game.name,
+        description: game.description,
+        imageUrl: game.imageUrl,
+        rulesVideoUrl: game.rulesVideoUrl,
+        guideText: game.guideText,
+        componentsChecklist: game.componentsChecklist,
+        singlePurchasePrice: game.singlePurchasePrice.toNumber(),
+      })),
+    };
+  }
+
+  // ==========================================
+  // 7. إنشاء منتج جديد
+  // ==========================================
 
   async create(dto: CreateProductDto) {
     const isPackage = dto.productType === 'package';
-    this.assertShape(dto.productType, dto, true);
-    this.assertPlayers(dto.playersMin, dto.playersMax);
-    await this.assertCategory(dto.categoryId);
-    await this.uploads.assertExist([...(dto.images ?? []), ...(dto.packageGames?.map((g) => g.imageUrl) ?? [])]);
 
-    let slug = dto.slug;
-    if (slug) await this.assertSlugFree(slug);
-    else slug = await this.uniqueSlug(slugify(dto.name));
-
-    try {
-      const p = await this.prisma.product.create({
-        data: {
-          categoryId: dto.categoryId, productType: dto.productType, name: dto.name, slug,
-          description: dto.description, ageMin: dto.ageMin, playersMin: dto.playersMin, playersMax: dto.playersMax,
-          playTime: dto.playTime, rentalPrice: dto.rentalPrice, purchasePrice: dto.purchasePrice,
-          rulesVideoUrl: dto.rulesVideoUrl, guideText: dto.guideText, componentsChecklist: dto.componentsChecklist,
-          images: dto.images ?? [],
-          totalQuantity: dto.totalQuantity, availableQuantity: dto.totalQuantity,
-          games: isPackage ? { create: dto.packageGames!.map((g, i) => gameData(g, i + 1)) } : undefined,
-        },
-        select: { id: true },
-      });
-      return this.findAdmin(p.id);
-    } catch (e: any) {
-      if (e?.code === 'P2002') throw new ConflictException({ code: 'slug_taken', message: 'المعرّف (slug) مستخدم مسبقاً' });
-      throw e;
-    }
-  }
-
-  async update(id: string, dto: UpdateProductDto) {
-    const cur = await this.prisma.product.findUnique({ where: { id } });
-    if (!cur) throw new NotFoundException(NOT_FOUND);
-
-    this.assertShape(cur.productType, dto, false);
-    this.assertPlayers(dto.playersMin ?? cur.playersMin, dto.playersMax ?? cur.playersMax);
-    if (dto.categoryId) await this.assertCategory(dto.categoryId);
-    if (dto.slug) await this.assertSlugFree(dto.slug, id);
-    await this.uploads.assertExist([...(dto.images ?? []), ...(dto.packageGames?.map((g) => g.imageUrl) ?? [])]);
-    const { totalQuantity, packageGames, ...rest } = dto;
-
-    try {
-      await this.prisma.$transaction(async (tx) => {
-        // الكمية: الإجمالي فقط، والمتاح يتغير بالفرق (ذرّياً)
-        if (totalQuantity !== undefined && totalQuantity !== cur.totalQuantity) {
-          const delta = totalQuantity - cur.totalQuantity;
-          const { count } = await tx.product.updateMany({
-            where: { id, totalQuantity: cur.totalQuantity, availableQuantity: { gte: Math.max(0, -delta) } },
-            data: { totalQuantity, availableQuantity: { increment: delta } },
-          });
-          if (count === 0) {
-            throw new ConflictException({
-              code: 'quantity_conflict',
-              message: 'لا يمكن تخفيض الكمية الإجمالية لأقل من عدد النسخ المؤجَّرة حالياً (أو تغيّرت الكمية، أعد المحاولة)',
-            });
-          }
-        }
-        if (Object.keys(rest).length) {
-          await tx.product.update({ where: { id }, data: rest as Prisma.ProductUncheckedUpdateInput });
-        }
-        // تحديث الألعاب الثلاث في مكانها حسب الخانة
-        if (packageGames) {
-          for (let i = 0; i < packageGames.length; i++) {
-            await tx.packageGame.update({
-              where: { productId_slotOrder: { productId: id, slotOrder: i + 1 } },
-              data: gameData(packageGames[i], i + 1),
-            });
-          }
-        }
-      });
-    } catch (e: any) {
-      if (e?.code === 'P2002') throw new ConflictException({ code: 'slug_taken', message: 'المعرّف (slug) مستخدم مسبقاً' });
-      throw e;
-    }
-    return this.findAdmin(id);
-  }
-
-  /** حذف ناعم. (في المرحلة 3 نضيف منع الحذف إن وُجدت طلبات نشطة عليه) */
-  async remove(id: string) {
-    const busy = await this.prisma.orderItem.count({
-      where: { productId: id, order: { status: { in: ACTIVE_STATUSES } } },
-    });
-    if (busy > 0) {
-      throw new ConflictException({ code: 'product_has_active_orders', message: 'لا يمكن حذف منتج عليه طلبات نشطة' });
-    }
-    const { count } = await this.prisma.product.updateMany({ where: { id, isActive: true }, data: { isActive: false } });
-    if (count === 0) throw new NotFoundException(NOT_FOUND);
-  }
-
-  // ================================================================ مساعدات
-  private assertShape(type: ProductType, dto: Partial<ProductFieldsDto>, creating: boolean) {
-    if (type === 'package') {
-      if (creating && !dto.packageGames) {
-        throw new BadRequestException({ code: 'package_requires_3_games', message: 'الباقة تتطلب 3 ألعاب بالضبط' });
-      }
-      if (dto.rulesVideoUrl !== undefined || dto.guideText !== undefined || dto.componentsChecklist !== undefined) {
+    // التحقق من الألعاب الفرعية
+    if (isPackage) {
+      if (!dto.packageGames) {
         throw new BadRequestException({
-          code: 'package_fields_not_allowed',
-          message: 'فيديو القواعد والدليل وقائمة الجرد تُدخل داخل كل لعبة صغيرة لا على مستوى الباقة',
+          code: 'package_requires_3_games',
+          message: 'الباقة تتطلب 3 ألعاب بالضبط',
         });
       }
+
+      if (
+        dto.rulesVideoUrl !== undefined ||
+        dto.guideText !== undefined ||
+        dto.componentsChecklist !== undefined
+      ) {
+        throw new BadRequestException({
+          code: 'package_fields_not_allowed',
+          message: 'بيانات الدليل والجرد تُدخل داخل كل لعبة',
+        });
+      }
+
+      const names = dto.packageGames.map((game) =>
+        game.name.trim().toLowerCase(),
+      );
+
+      if (new Set(names).size !== 3) {
+        throw new BadRequestException({
+          code: 'duplicate_game_names',
+          message: 'أسماء الألعاب الثلاث يجب أن تكون مختلفة',
+        });
+      }
+    } else if (dto.packageGames) {
+      throw new BadRequestException({
+        code: 'strategy_has_no_games',
+        message: 'اللعبة الاستراتيجية لا تحتوي ألعاباً فرعية',
+      });
+    }
+
+    // التحقق من عدد اللاعبين
+    if (dto.playersMin > dto.playersMax) {
+      throw new BadRequestException({
+        code: 'invalid_players_range',
+        message: 'الحد الأدنى للاعبين أكبر من الأقصى',
+      });
+    }
+
+    // التأكد من وجود التصنيف
+    const category = await this.prisma.category.findUnique({
+      where: { id: dto.categoryId },
+      select: { id: true },
+    });
+
+    if (!category) {
+      throw new NotFoundException({
+        code: 'category_not_found',
+        message: 'التصنيف غير موجود',
+      });
+    }
+
+    // التأكد من وجود الصور
+    const uploadedPaths = [
+      ...(dto.images ?? []),
+      ...(dto.packageGames?.map((game) => game.imageUrl) ?? []),
+    ];
+
+    await this.uploads.assertExist(uploadedPaths);
+
+    // إنشاء slug
+    let slug = dto.slug;
+
+    if (slug) {
+      const existing = await this.prisma.product.findFirst({
+        where: { slug },
+        select: { id: true },
+      });
+
+      if (existing) {
+        throw new ConflictException({
+          code: 'slug_taken',
+          message: 'المعرّف مستخدم مسبقاً',
+        });
+      }
+    } else {
+      const base = slugify(dto.name) || 'product';
+
+      slug = base;
+      let counter = 2;
+
+      while (
+        await this.prisma.product.findUnique({
+          where: { slug },
+          select: { id: true },
+        })
+      ) {
+        slug = `${base}-${counter}`;
+        counter++;
+      }
+    }
+
+    try {
+      const created = await this.prisma.product.create({
+        data: {
+          categoryId: dto.categoryId,
+          productType: dto.productType,
+          name: dto.name,
+          slug,
+          description: dto.description,
+
+          ageMin: dto.ageMin,
+          playersMin: dto.playersMin,
+          playersMax: dto.playersMax,
+          playTime: dto.playTime,
+
+          rentalPrice: dto.rentalPrice,
+          purchasePrice: dto.purchasePrice,
+
+          rulesVideoUrl: dto.rulesVideoUrl,
+          guideText: dto.guideText,
+          componentsChecklist: dto.componentsChecklist,
+
+          images: dto.images ?? [],
+
+          totalQuantity: dto.totalQuantity,
+          availableQuantity: dto.totalQuantity,
+
+          games: isPackage
+            ? {
+                create: dto.packageGames!.map((game, index) => ({
+                  slotOrder: index + 1,
+                  name: game.name,
+                  description: game.description,
+                  imageUrl: game.imageUrl ?? null,
+                  rulesVideoUrl: game.rulesVideoUrl ?? null,
+                  guideText: game.guideText ?? null,
+                  componentsChecklist: game.componentsChecklist,
+                  singlePurchasePrice: game.singlePurchasePrice,
+                })),
+              }
+            : undefined,
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      return this.findAdmin(created.id);
+    } catch (error: any) {
+      if (error?.code === 'P2002') {
+        throw new ConflictException({
+          code: 'slug_taken',
+          message: 'المعرّف مستخدم مسبقاً',
+        });
+      }
+
+      throw error;
+    }
+  }
+
+  // ==========================================
+  // 8. تعديل منتج
+  // ==========================================
+
+  async update(id: string, dto: UpdateProductDto) {
+    const current = await this.prisma.product.findUnique({
+      where: { id },
+    });
+
+    if (!current) {
+      throw new NotFoundException(NOT_FOUND);
+    }
+
+    // التحقق من نوع المنتج
+    if (current.productType === 'package') {
+      if (
+        dto.rulesVideoUrl !== undefined ||
+        dto.guideText !== undefined ||
+        dto.componentsChecklist !== undefined
+      ) {
+        throw new BadRequestException({
+          code: 'package_fields_not_allowed',
+          message: 'بيانات الدليل والجرد تُدخل داخل كل لعبة',
+        });
+      }
+
       if (dto.packageGames) {
-        const names = new Set(dto.packageGames.map((g) => g.name.trim().toLowerCase()));
-        if (names.size !== 3) {
-          throw new BadRequestException({ code: 'duplicate_game_names', message: 'أسماء الألعاب الثلاث يجب أن تكون مختلفة' });
+        const names = dto.packageGames.map((game) =>
+          game.name.trim().toLowerCase(),
+        );
+
+        if (new Set(names).size !== 3) {
+          throw new BadRequestException({
+            code: 'duplicate_game_names',
+            message: 'أسماء الألعاب الثلاث يجب أن تكون مختلفة',
+          });
         }
       }
     } else if (dto.packageGames) {
-      throw new BadRequestException({ code: 'strategy_has_no_games', message: 'اللعبة الاستراتيجية لا تحتوي ألعاباً فرعية' });
+      throw new BadRequestException({
+        code: 'strategy_has_no_games',
+        message: 'اللعبة الاستراتيجية لا تحتوي ألعاباً فرعية',
+      });
     }
-  }
 
-  private assertPlayers(min: number, max: number) {
-    if (min > max) {
-      throw new BadRequestException({ code: 'invalid_players_range', message: 'الحد الأدنى للاعبين أكبر من الأقصى' });
+    // التحقق من عدد اللاعبين بعد التعديل
+    const nextMin = dto.playersMin ?? current.playersMin;
+    const nextMax = dto.playersMax ?? current.playersMax;
+
+    if (nextMin > nextMax) {
+      throw new BadRequestException({
+        code: 'invalid_players_range',
+        message: 'الحد الأدنى للاعبين أكبر من الأقصى',
+      });
     }
+
+    // التحقق من التصنيف الجديد
+    if (dto.categoryId) {
+      const category = await this.prisma.category.findUnique({
+        where: { id: dto.categoryId },
+        select: { id: true },
+      });
+
+      if (!category) {
+        throw new NotFoundException({
+          code: 'category_not_found',
+          message: 'التصنيف غير موجود',
+        });
+      }
+    }
+
+    // التأكد من عدم استخدام slug من منتج آخر
+    if (dto.slug) {
+      const existing = await this.prisma.product.findFirst({
+        where: {
+          slug: dto.slug,
+          id: { not: id },
+        },
+        select: { id: true },
+      });
+
+      if (existing) {
+        throw new ConflictException({
+          code: 'slug_taken',
+          message: 'المعرّف مستخدم مسبقاً',
+        });
+      }
+    }
+
+    // التأكد من وجود الصور
+    const uploadedPaths = [
+      ...(dto.images ?? []),
+      ...(dto.packageGames?.map((game) => game.imageUrl) ?? []),
+    ];
+
+    await this.uploads.assertExist(uploadedPaths);
+
+    const {
+      totalQuantity,
+      packageGames,
+      ...rest
+    } = dto;
+
+    try {
+      await this.prisma.$transaction(async (tx) => {
+
+        // تعديل الكمية الإجمالية
+        if (
+          totalQuantity !== undefined && totalQuantity !== current.totalQuantity
+        ) {
+          const difference = totalQuantity - current.totalQuantity;
+
+          const result = await tx.product.updateMany({
+            where: {
+              id,
+              totalQuantity: current.totalQuantity,
+              availableQuantity: {
+                gte: Math.max(0, -difference),
+              },
+            },
+            data: {
+              totalQuantity,
+              availableQuantity: {
+                increment: difference,
+              },
+            },
+          });
+
+          if (result.count === 0) {
+            throw new ConflictException({
+              code: 'quantity_conflict',
+              message: 'لا يمكن تخفيض الكمية إلى أقل من عدد النسخ المؤجرة حالياً',
+            });
+          }
+        }
+
+        // تعديل بيانات المنتج
+        if (Object.keys(rest).length > 0) {
+          await tx.product.update({
+            where: { id },
+            data: rest as Prisma.ProductUncheckedUpdateInput,
+          });
+        }
+
+        // تعديل الألعاب الفرعية
+        if (packageGames) {
+          for (let i = 0; i < packageGames.length; i++) {
+            const game = packageGames[i];
+
+            await tx.packageGame.update({
+              where: {
+                productId_slotOrder: {
+                  productId: id,
+                  slotOrder: i + 1,
+                },
+              },
+              data: {
+                slotOrder: i + 1,
+                name: game.name,
+                description: game.description,
+                imageUrl: game.imageUrl ?? null,
+                rulesVideoUrl: game.rulesVideoUrl ?? null,
+                guideText: game.guideText ?? null,
+                componentsChecklist: game.componentsChecklist,
+                singlePurchasePrice: game.singlePurchasePrice,
+              },
+            });
+          }
+        }
+      });
+    } catch (error: any) {
+      if (error?.code === 'P2002') {
+        throw new ConflictException({
+          code: 'slug_taken',
+          message: 'المعرّف مستخدم مسبقاً',
+        });
+      }
+
+      throw error;
+    }
+
+    return this.findAdmin(id);
   }
 
-  private async assertCategory(id: string) {
-    const c = await this.prisma.category.findUnique({ where: { id }, select: { id: true } });
-    if (!c) throw new NotFoundException({ code: 'category_not_found', message: 'التصنيف غير موجود' });
-  }
+  // ==========================================
+  // 9. حذف منتج (حذف ناعم)
+  // ==========================================
 
-  private async assertSlugFree(slug: string, excludeId?: string) {
-    const clash = await this.prisma.product.findFirst({
-      where: { slug, id: excludeId ? { not: excludeId } : undefined },
-      select: { id: true },
+  async remove(id: string) {
+
+    // البحث عن طلبات نشطة تستخدم هذا المنتج
+    const busy = await this.prisma.orderItem.count({
+      where: {
+        productId: id,
+        order: {
+          status: {
+            in: ACTIVE_STATUSES,
+          },
+        },
+      },
     });
-    if (clash) throw new ConflictException({ code: 'slug_taken', message: 'المعرّف (slug) مستخدم مسبقاً' });
-  }
 
-  private async uniqueSlug(base: string) {
-    const root = base || 'product';
-    for (let i = 1; i <= 50; i++) {
-      const candidate = i === 1 ? root : `${root}-${i}`;
-      const exists = await this.prisma.product.findUnique({ where: { slug: candidate }, select: { id: true } });
-      if (!exists) return candidate;
+    if (busy > 0) {
+      throw new ConflictException({
+        code: 'product_has_active_orders',
+        message: 'لا يمكن حذف منتج عليه طلبات نشطة',
+      });
     }
-    return `${root}-${Date.now().toString(36)}`;
+
+    // إيقاف المنتج بدلاً من حذفه نهائياً
+    const result = await this.prisma.product.updateMany({
+      where: {
+        id,
+        isActive: true,
+      },
+      data: {
+        isActive: false,
+      },
+    });
+
+    if (result.count === 0) {
+      throw new NotFoundException(NOT_FOUND);
+    }
   }
 }
