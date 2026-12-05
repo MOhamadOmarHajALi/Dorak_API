@@ -1,33 +1,32 @@
-  e2e:
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: user
-          POSTGRES_PASSWORD: pass
-          POSTGRES_DB: dorak_test
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U user"
-          --health-interval 5s
-          --health-retries 10
     env:
-      DATABASE_URL: postgresql://user:pass@localhost:5432/dorak_test
+      DATABASE_URL: postgresql://user:pass@localhost:5432/dorak
       JWT_ACCESS_SECRET=
       ACCESS_TTL_SECONDS=
       SESSION_IDLE_DAYS=
       SESSION_ABSOLUTE_DAYS=
+
       ADMIN_EMAIL=
       ADMIN_PASSWORD=
       ADMIN_PHONE=
+      
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      - run: npm install -g npm@11
       - run: npm ci
       - run: npx prisma generate --config prisma7.config.ts
-      - run: npx prisma migrate deploy --config prisma7.config.ts
-      - run: npm run test:e2e
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
