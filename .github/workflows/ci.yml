@@ -9,15 +9,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql://user:pass@localhost:5432/dorak
-      JWT_ACCESS_SECRET=
-      ACCESS_TTL_SECONDS=
-      SESSION_IDLE_DAYS=
-      SESSION_ABSOLUTE_DAYS=
-
-      ADMIN_EMAIL=
-      ADMIN_PASSWORD=
-      ADMIN_PHONE=
-      
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
