@@ -20,9 +20,6 @@ export const OrderSource = {
     catalog_cart: 'catalog_cart',
     post_rental_buy: 'post_rental_buy'
 };
-export const PaymentMethod = {
-    COD: 'COD'
-};
 export const OrderStatus = {
     Pending_Contact: 'Pending_Contact',
     Confirmed: 'Confirmed',
@@ -30,7 +27,8 @@ export const OrderStatus = {
     Rental_Active: 'Rental_Active',
     Returned_Completed: 'Returned_Completed',
     Purchased_Completed: 'Purchased_Completed',
-    Cancelled: 'Cancelled'
+    Cancelled: 'Cancelled',
+    Awaiting_Payment: 'Awaiting_Payment'
 };
 export const RequestType = {
     event: 'event',
@@ -42,5 +40,21 @@ export const EventStatus = {
     confirmed: 'confirmed',
     done: 'done',
     cancelled: 'cancelled'
+};
+export const NotificationType = {
+    ORDER_CREATED: 'ORDER_CREATED',
+    ORDER_STATUS_CHANGED: 'ORDER_STATUS_CHANGED',
+    PAYMENT_SUCCEEDED: 'PAYMENT_SUCCEEDED',
+    PAYMENT_FAILED: 'PAYMENT_FAILED',
+    PAYMENT_EXPIRED: 'PAYMENT_EXPIRED'
+};
+export const PaymentMethod = {
+    COD: 'COD',
+    NEXI: 'NEXI'
+};
+export const PaymentStatus = {
+    pending: 'pending',
+    paid: 'paid',
+    failed: 'failed'
 };
 //# sourceMappingURL=enums.js.map

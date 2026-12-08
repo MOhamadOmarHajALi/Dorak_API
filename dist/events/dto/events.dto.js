@@ -87,7 +87,7 @@ export class ListEventRequestsQuery extends PaginationDto {
     from;
     to;
     static _OPENAPI_METADATA_FACTORY() {
-        return { status: { required: false, enum: ["new", "contacted", "confirmed", "done", "cancelled"] }, type: { required: false, enum: ["event", "b2b"] }, governorate: { required: false, enum: ["Aleppo", "Damascus", "Latakia", "Homs"] }, q: { required: false, type: () => String, maxLength: 100 }, from: { required: false, type: () => String }, to: { required: false, type: () => String } };
+        return { status: { required: false, enum: ["done", "new", "contacted", "confirmed", "cancelled"] }, type: { required: false, enum: ["event", "b2b"] }, governorate: { required: false, enum: ["Aleppo", "Damascus", "Latakia", "Homs"] }, q: { required: false, type: () => String, maxLength: 100 }, from: { required: false, type: () => String }, to: { required: false, type: () => String } };
     }
 }
 __decorate([
@@ -126,7 +126,7 @@ export class UpdateEventRequestDto {
     status;
     adminNotes;
     static _OPENAPI_METADATA_FACTORY() {
-        return { status: { required: false, enum: ["new", "contacted", "confirmed", "done", "cancelled"] }, adminNotes: { required: false, type: () => String, maxLength: 2000 } };
+        return { status: { required: false, enum: ["done", "new", "contacted", "confirmed", "cancelled"] }, adminNotes: { required: false, type: () => String, maxLength: 2000 } };
     }
 }
 __decorate([

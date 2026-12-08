@@ -16,7 +16,10 @@ export const ModelName = {
     PackageGame: 'PackageGame',
     Order: 'Order',
     OrderItem: 'OrderItem',
-    EventRequest: 'EventRequest'
+    EventRequest: 'EventRequest',
+    Notification: 'Notification',
+    Payment: 'Payment',
+    WebhookEvent: 'WebhookEvent'
 };
 export const TransactionIsolationLevel = runtime.makeStrictEnum({
     ReadUncommitted: 'ReadUncommitted',
@@ -134,6 +137,32 @@ export const EventRequestScalarFieldEnum = {
     adminNotes: 'adminNotes',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
+};
+export const NotificationScalarFieldEnum = {
+    id: 'id',
+    userId: 'userId',
+    type: 'type',
+    title: 'title',
+    body: 'body',
+    data: 'data',
+    readAt: 'readAt',
+    createdAt: 'createdAt'
+};
+export const PaymentScalarFieldEnum = {
+    id: 'id',
+    orderId: 'orderId',
+    method: 'method',
+    status: 'status',
+    amount: 'amount',
+    nexiPaymentId: 'nexiPaymentId',
+    collectedById: 'collectedById',
+    collectedAt: 'collectedAt',
+    paidAt: 'paidAt',
+    createdAt: 'createdAt'
+};
+export const WebhookEventScalarFieldEnum = {
+    eventId: 'eventId',
+    createdAt: 'createdAt'
 };
 export const SortOrder = {
     asc: 'asc',

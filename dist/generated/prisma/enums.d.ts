@@ -25,10 +25,6 @@ export declare const OrderSource: {
     readonly post_rental_buy: "post_rental_buy";
 };
 export type OrderSource = (typeof OrderSource)[keyof typeof OrderSource];
-export declare const PaymentMethod: {
-    readonly COD: "COD";
-};
-export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod];
 export declare const OrderStatus: {
     readonly Pending_Contact: "Pending_Contact";
     readonly Confirmed: "Confirmed";
@@ -37,6 +33,7 @@ export declare const OrderStatus: {
     readonly Returned_Completed: "Returned_Completed";
     readonly Purchased_Completed: "Purchased_Completed";
     readonly Cancelled: "Cancelled";
+    readonly Awaiting_Payment: "Awaiting_Payment";
 };
 export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
 export declare const RequestType: {
@@ -52,3 +49,22 @@ export declare const EventStatus: {
     readonly cancelled: "cancelled";
 };
 export type EventStatus = (typeof EventStatus)[keyof typeof EventStatus];
+export declare const NotificationType: {
+    readonly ORDER_CREATED: "ORDER_CREATED";
+    readonly ORDER_STATUS_CHANGED: "ORDER_STATUS_CHANGED";
+    readonly PAYMENT_SUCCEEDED: "PAYMENT_SUCCEEDED";
+    readonly PAYMENT_FAILED: "PAYMENT_FAILED";
+    readonly PAYMENT_EXPIRED: "PAYMENT_EXPIRED";
+};
+export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType];
+export declare const PaymentMethod: {
+    readonly COD: "COD";
+    readonly NEXI: "NEXI";
+};
+export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod];
+export declare const PaymentStatus: {
+    readonly pending: "pending";
+    readonly paid: "paid";
+    readonly failed: "failed";
+};
+export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus];

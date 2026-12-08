@@ -49,7 +49,8 @@ export declare class OrdersController {
             subtotal: number;
             deliveryFee: number;
             grandTotal: number;
-            paymentMethod: "COD";
+            paymentMethod: import("../generated/prisma/enums.js").PaymentMethod;
+            paymentStatus: import("../generated/prisma/enums.js").PaymentStatus | null;
             relatedOrderId: string | null;
             createdAt: Date;
             canBuyAfterTrial: boolean;
@@ -79,7 +80,8 @@ export declare class OrdersController {
         subtotal: number;
         deliveryFee: number;
         grandTotal: number;
-        paymentMethod: "COD";
+        paymentMethod: import("../generated/prisma/enums.js").PaymentMethod;
+        paymentStatus: import("../generated/prisma/enums.js").PaymentStatus | null;
         relatedOrderId: string | null;
         createdAt: Date;
         canBuyAfterTrial: boolean;
@@ -108,7 +110,8 @@ export declare class OrdersController {
         subtotal: number;
         deliveryFee: number;
         grandTotal: number;
-        paymentMethod: "COD";
+        paymentMethod: import("../generated/prisma/enums.js").PaymentMethod;
+        paymentStatus: import("../generated/prisma/enums.js").PaymentStatus | null;
         relatedOrderId: string | null;
         createdAt: Date;
         canBuyAfterTrial: boolean;
@@ -166,7 +169,8 @@ export declare class OrdersController {
         subtotal: number;
         deliveryFee: number;
         grandTotal: number;
-        paymentMethod: "COD";
+        paymentMethod: import("../generated/prisma/enums.js").PaymentMethod;
+        paymentStatus: import("../generated/prisma/enums.js").PaymentStatus | null;
         relatedOrderId: string | null;
         createdAt: Date;
         canBuyAfterTrial: boolean;
@@ -206,7 +210,8 @@ export declare class AdminOrdersController {
         subtotal: number;
         deliveryFee: number;
         grandTotal: number;
-        paymentMethod: "COD";
+        paymentMethod: import("../generated/prisma/enums.js").PaymentMethod;
+        paymentStatus: import("../generated/prisma/enums.js").PaymentStatus | null;
         relatedOrderId: string | null;
         createdAt: Date;
         canBuyAfterTrial: boolean;
@@ -242,7 +247,8 @@ export declare class AdminOrdersController {
         subtotal: number;
         deliveryFee: number;
         grandTotal: number;
-        paymentMethod: "COD";
+        paymentMethod: import("../generated/prisma/enums.js").PaymentMethod;
+        paymentStatus: import("../generated/prisma/enums.js").PaymentStatus | null;
         relatedOrderId: string | null;
         createdAt: Date;
         canBuyAfterTrial: boolean;
@@ -278,7 +284,8 @@ export declare class AdminOrdersController {
         subtotal: number;
         deliveryFee: number;
         grandTotal: number;
-        paymentMethod: "COD";
+        paymentMethod: import("../generated/prisma/enums.js").PaymentMethod;
+        paymentStatus: import("../generated/prisma/enums.js").PaymentStatus | null;
         relatedOrderId: string | null;
         createdAt: Date;
         canBuyAfterTrial: boolean;

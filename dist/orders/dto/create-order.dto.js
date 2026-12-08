@@ -10,7 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 import * as openapi from "@nestjs/swagger";
 import { Transform, Type } from 'class-transformer';
 import { ArrayMaxSize, ArrayMinSize, Equals, IsArray, IsBoolean, IsDateString, IsEnum, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength, ValidateIf, ValidateNested, } from 'class-validator';
-import { Governorate, OrderStatus, OrderType } from '../../generated/prisma/client.js';
+import { Governorate, OrderStatus, OrderType, PaymentMethod } from '../../generated/prisma/client.js';
 import { MAX_CART_ITEMS } from '../orders.constants.js';
 import { PaginationDto } from '../../common/dto/pagination.dto.js';
 const trim = () => Transform(({ value }) => (typeof value === 'string' ? value.trim() : value));
@@ -53,8 +53,9 @@ export class CreateOrderDto {
     items;
     addressDetails;
     acceptTerms;
+    paymentMethod;
     static _OPENAPI_METADATA_FACTORY() {
-        return { items: { required: true, type: () => [CartItemDto], minItems: 1, maxItems: MAX_CART_ITEMS }, addressDetails: { required: true, type: () => String, minLength: 5, maxLength: 500 }, acceptTerms: { required: true, type: () => Boolean } };
+        return { items: { required: true, type: () => [CartItemDto], minItems: 1, maxItems: MAX_CART_ITEMS }, addressDetails: { required: true, type: () => String, minLength: 5, maxLength: 500 }, acceptTerms: { required: true, type: () => Boolean }, paymentMethod: { required: false, enum: ["COD", "NEXI"] } };
     }
 }
 __decorate([
@@ -77,10 +78,15 @@ __decorate([
     Equals(true, { message: 'يجب الموافقة على الشروط' }),
     __metadata("design:type", Boolean)
 ], CreateOrderDto.prototype, "acceptTerms", void 0);
+__decorate([
+    IsOptional(),
+    IsEnum(PaymentMethod),
+    __metadata("design:type", String)
+], CreateOrderDto.prototype, "paymentMethod", void 0);
 export class ListMyOrdersQuery extends PaginationDto {
     status;
     static _OPENAPI_METADATA_FACTORY() {
-        return { status: { required: false, enum: ["Pending_Contact", "Confirmed", "Out_for_Delivery", "Rental_Active", "Returned_Completed", "Purchased_Completed", "Cancelled"] } };
+        return { status: { required: false, enum: ["Pending_Contact", "Confirmed", "Out_for_Delivery", "Rental_Active", "Returned_Completed", "Purchased_Completed", "Cancelled", "Awaiting_Payment"] } };
     }
 }
 __decorate([
@@ -96,7 +102,7 @@ export class ListAdminOrdersQuery extends PaginationDto {
     from;
     to;
     static _OPENAPI_METADATA_FACTORY() {
-        return { status: { required: false, enum: ["Pending_Contact", "Confirmed", "Out_for_Delivery", "Rental_Active", "Returned_Completed", "Purchased_Completed", "Cancelled"] }, governorate: { required: false, enum: ["Aleppo", "Damascus", "Latakia", "Homs"] }, kind: { required: false, enum: ["rent", "buy", "buy_after_trial"], enum: ['rent', 'buy', 'buy_after_trial'] }, q: { required: false, type: () => String, maxLength: 100 }, from: { required: false, type: () => String }, to: { required: false, type: () => String } };
+        return { status: { required: false, enum: ["Pending_Contact", "Confirmed", "Out_for_Delivery", "Rental_Active", "Returned_Completed", "Purchased_Completed", "Cancelled", "Awaiting_Payment"] }, governorate: { required: false, enum: ["Aleppo", "Damascus", "Latakia", "Homs"] }, kind: { required: false, enum: ["rent", "buy", "buy_after_trial"], enum: ['rent', 'buy', 'buy_after_trial'] }, q: { required: false, type: () => String, maxLength: 100 }, from: { required: false, type: () => String }, to: { required: false, type: () => String } };
     }
 }
 __decorate([
@@ -134,7 +140,7 @@ __decorate([
 export class UpdateOrderStatusDto {
     status;
     static _OPENAPI_METADATA_FACTORY() {
-        return { status: { required: true, enum: ["Pending_Contact", "Confirmed", "Out_for_Delivery", "Rental_Active", "Returned_Completed", "Purchased_Completed", "Cancelled"] } };
+        return { status: { required: true, enum: ["Pending_Contact", "Confirmed", "Out_for_Delivery", "Rental_Active", "Returned_Completed", "Purchased_Completed", "Cancelled", "Awaiting_Payment"] } };
     }
 }
 __decorate([

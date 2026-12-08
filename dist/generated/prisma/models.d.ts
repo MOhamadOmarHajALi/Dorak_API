@@ -6,4 +6,7 @@ export type * from './models/PackageGame.js';
 export type * from './models/Order.js';
 export type * from './models/OrderItem.js';
 export type * from './models/EventRequest.js';
+export type * from './models/Notification.js';
+export type * from './models/Payment.js';
+export type * from './models/WebhookEvent.js';
 export type * from './commonInputTypes.js';

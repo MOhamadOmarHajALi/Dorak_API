@@ -126,9 +126,6 @@ enum OrderSource {
   post_rental_buy
 }
 
-enum PaymentMethod {
-  COD
-}
 
 enum OrderStatus {
   Pending_Contact
@@ -138,6 +135,7 @@ enum OrderStatus {
   Returned_Completed
   Purchased_Completed
   Cancelled
+  Awaiting_Payment
 }
 
 model Order {
@@ -157,7 +155,7 @@ model Order {
   status         OrderStatus   @default(Pending_Contact)
   createdAt      DateTime      @default(now()) @db.Timestamptz
   updatedAt      DateTime      @updatedAt @db.Timestamptz
-
+    payment Payment?  
   user         User        @relation(fields: [userId], references: [id], onDelete: Restrict)
   relatedOrder Order?      @relation("OrderFollowUps", fields: [relatedOrderId], references: [id], onDelete: Restrict)
   followUps    Order[]     @relation("OrderFollowUps")
@@ -217,6 +215,7 @@ enum NotificationType {
   ORDER_STATUS_CHANGED
   PAYMENT_SUCCEEDED
   PAYMENT_FAILED
+  PAYMENT_EXPIRED
 }
 
 model Notification {
@@ -232,4 +231,34 @@ model Notification {
 
   @@index([userId, readAt])
   @@index([userId, createdAt])
+}
+enum PaymentMethod {
+  COD
+  NEXI
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  failed
+}
+
+model Payment {
+  id            String        @id @default(uuid()) @db.Uuid
+  orderId       String        @unique @db.Uuid
+  method        PaymentMethod
+  status        PaymentStatus @default(pending)
+  amount        Decimal       @db.Decimal(10, 2)
+  nexiPaymentId String?       @unique @db.VarChar(64)
+  collectedById String?       @db.Uuid
+  collectedAt   DateTime?     @db.Timestamptz
+  paidAt        DateTime?     @db.Timestamptz
+  createdAt     DateTime      @default(now()) @db.Timestamptz
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+}
+
+model WebhookEvent {
+  eventId   String   @id @db.VarChar(100)
+  createdAt DateTime @default(now()) @db.Timestamptz
 }

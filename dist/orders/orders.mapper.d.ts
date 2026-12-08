@@ -21,6 +21,11 @@ export declare const ORDER_INCLUDE: {
             };
         };
     };
+    payment: {
+        select: {
+            status: true;
+        };
+    };
 };
 export declare const ADMIN_INCLUDE: {
     user: {
@@ -55,6 +60,11 @@ export declare const ADMIN_INCLUDE: {
             };
         };
     };
+    payment: {
+        select: {
+            status: true;
+        };
+    };
 };
 type OrderRow = Prisma.OrderGetPayload<{
     include: typeof ORDER_INCLUDE;
@@ -79,7 +89,8 @@ export declare function toOrderView(order: OrderRow): {
     subtotal: number;
     deliveryFee: number;
     grandTotal: number;
-    paymentMethod: "COD";
+    paymentMethod: import("../generated/prisma/enums.js").PaymentMethod;
+    paymentStatus: import("../generated/prisma/enums.js").PaymentStatus | null;
     relatedOrderId: string | null;
     createdAt: Date;
     canBuyAfterTrial: boolean;
@@ -115,7 +126,8 @@ export declare function toAdminView(order: AdminRow): {
     subtotal: number;
     deliveryFee: number;
     grandTotal: number;
-    paymentMethod: "COD";
+    paymentMethod: import("../generated/prisma/enums.js").PaymentMethod;
+    paymentStatus: import("../generated/prisma/enums.js").PaymentStatus | null;
     relatedOrderId: string | null;
     createdAt: Date;
     canBuyAfterTrial: boolean;

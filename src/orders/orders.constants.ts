@@ -13,14 +13,16 @@ export function parseOrderNumber(text: string): number | null {
   return seq > 0 ? seq : null;
 }
 
-export const ACTIVE_STATUSES: OrderStatus[] = ['Pending_Contact', 'Confirmed', 'Out_for_Delivery', 'Rental_Active'];
-
+export const ACTIVE_STATUSES: OrderStatus[] = [
+  'Awaiting_Payment', 'Pending_Contact', 'Confirmed', 'Out_for_Delivery', 'Rental_Active',
+];
 const RENT_FLOW: OrderStatus[] = ['Pending_Contact', 'Confirmed', 'Out_for_Delivery', 'Rental_Active', 'Returned_Completed'];
 const BUY_FLOW: OrderStatus[] = ['Pending_Contact', 'Confirmed', 'Out_for_Delivery', 'Purchased_Completed'];
 const CANCELLABLE: OrderStatus[] = ['Pending_Contact', 'Confirmed', 'Out_for_Delivery'];
 
 /** الحالات التالية المسموحة لطلب (الإيجار والشراء مساران مختلفان) */
 export function allowedNext(o: { orderType: OrderType; status: OrderStatus }): OrderStatus[] {
+  if (o.status === 'Awaiting_Payment') return ['Cancelled']; // الأدمن يستطيع الإلغاء فقط
   const flow = o.orderType === 'rent' ? RENT_FLOW : BUY_FLOW;
   const i = flow.indexOf(o.status);
   if (i === -1 || i === flow.length - 1) return [];           // Cancelled أو حالة نهائية

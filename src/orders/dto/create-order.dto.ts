@@ -3,7 +3,7 @@ import {
   ArrayMaxSize, ArrayMinSize, Equals, IsArray, IsBoolean, IsDateString, IsEnum, IsIn,
   IsOptional, IsString, IsUUID, MaxLength, MinLength, ValidateIf, ValidateNested,
 } from 'class-validator';
-import { Governorate, OrderStatus, OrderType } from '../../generated/prisma/client.js';
+import { Governorate, OrderStatus, OrderType, PaymentMethod } from '../../generated/prisma/client.js';
 import { MAX_CART_ITEMS } from '../orders.constants.js';
 import { PaginationDto } from '../../common/dto/pagination.dto.js';
 
@@ -32,6 +32,7 @@ export class CreateOrderDto {
 
   @IsBoolean() @Equals(true, { message: 'يجب الموافقة على الشروط' })
   acceptTerms: boolean;
+  @IsOptional() @IsEnum(PaymentMethod) paymentMethod?: PaymentMethod;
 }
 
 export class ListMyOrdersQuery extends PaginationDto {

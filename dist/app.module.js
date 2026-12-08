@@ -18,6 +18,8 @@ import { StatsModule } from './stats/stats.module.js';
 import { UsersModule } from './users/users.module.js';
 import { EventsModule } from './events/events.module.js';
 import { AdminAreaGuard } from './auth/admin-area.guard.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
+import { PaymentsModule } from './payments/payments.module.js';
 let AppModule = class AppModule {
 };
 AppModule = __decorate([
@@ -34,6 +36,8 @@ AppModule = __decorate([
             StatsModule,
             UsersModule,
             EventsModule,
+            NotificationsModule,
+            PaymentsModule,
         ],
         providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_GUARD, useClass: AdminAreaGuard },],
     })

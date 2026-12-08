@@ -15,6 +15,7 @@ import { todayYmdInSyria } from '../common/utils/syria-time.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { DUPLICATE_WINDOW_MS, MAX_DAYS_AHEAD, STATUS_LABEL, allowedNextEvent } from './events.constants.js';
 import { normalizeSyrianPhone } from '../common/utils/phone.util.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 const NOT_FOUND = { code: 'event_request_not_found', message: 'الطلب غير موجود' };
 const toView = (r) => ({
     id: r.id,
@@ -45,8 +46,10 @@ function parseFutureDate(ymd) {
 }
 let EventsService = class EventsService {
     prisma;
-    constructor(prisma) {
+    notifications;
+    constructor(prisma, notifications) {
         this.prisma = prisma;
+        this.notifications = notifications;
     }
     async create(dto) {
         if (dto.website)
@@ -68,13 +71,31 @@ let EventsService = class EventsService {
         });
         if (dup)
             return dup;
-        return this.prisma.eventRequest.create({
+        const created = await this.prisma.eventRequest.create({
             data: {
-                name: dto.name, organization, governorate: dto.governorate, requestType: dto.requestType,
-                estimatedPeople: dto.estimatedPeople, requestedDate, details: dto.details, phone,
+                name: dto.name,
+                organization,
+                governorate: dto.governorate,
+                requestType: dto.requestType,
+                estimatedPeople: dto.estimatedPeople,
+                requestedDate,
+                details: dto.details,
+                phone,
             },
-            select: { id: true, status: true },
+            select: {
+                id: true,
+                status: true,
+            },
         });
+        void this.notifications.notifyAdmins({
+            type: 'ORDER_CREATED',
+            title: 'طلب فعالية جديد',
+            body: `${dto.name} — ${GOVERNORATES[dto.governorate].nameAr}`,
+            data: {
+                eventRequestId: created.id,
+            },
+        });
+        return created;
     }
     async listAdmin(q) {
         const where = {
@@ -148,7 +169,8 @@ let EventsService = class EventsService {
 };
 EventsService = __decorate([
     Injectable(),
-    __metadata("design:paramtypes", [PrismaService])
+    __metadata("design:paramtypes", [PrismaService,
+        NotificationsService])
 ], EventsService);
 export { EventsService };
 //# sourceMappingURL=events.service.js.map

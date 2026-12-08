@@ -11,17 +11,28 @@ var StaleOrdersService_1;
 import { Injectable, Logger, } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
+import { orderNumber } from './orders.constants.js';
 const HOUR = 60 * 60 * 1000;
 let StaleOrdersService = StaleOrdersService_1 = class StaleOrdersService {
     prisma;
+    notifications;
     log = new Logger(StaleOrdersService_1.name);
     timer;
+    unpaidTimer;
+    unpaidMinutes;
     maxAgeHours;
-    constructor(prisma, config) {
+    constructor(prisma, notifications, config) {
         this.prisma = prisma;
+        this.notifications = notifications;
         this.maxAgeHours = Number(config.get('PENDING_AUTO_CANCEL_HOURS') ?? 48);
+        this.unpaidMinutes = Number(config.get('UNPAID_CANCEL_MINUTES') ?? 30);
     }
     onModuleInit() {
+        this.unpaidTimer = setInterval(() => {
+            this.cancelUnpaid().catch((e) => this.log.error(e));
+        }, 10 * 60_000);
+        this.unpaidTimer.unref();
         if (this.maxAgeHours <= 0)
             return;
         this.timer = setInterval(() => {
@@ -32,78 +43,54 @@ let StaleOrdersService = StaleOrdersService_1 = class StaleOrdersService {
         this.timer.unref();
     }
     onModuleDestroy() {
-        if (this.timer) {
+        if (this.timer)
             clearInterval(this.timer);
-        }
+        if (this.unpaidTimer)
+            clearInterval(this.unpaidTimer);
     }
-    async cancelStale() {
-        const cutoff = new Date(Date.now() - this.maxAgeHours * HOUR);
+    async cancelUnpaid() {
+        const cutoff = new Date(Date.now() - this.unpaidMinutes * 60_000);
         const orders = await this.prisma.order.findMany({
-            where: {
-                status: 'Pending_Contact',
-                createdAt: {
-                    lt: cutoff,
-                },
-            },
-            select: {
-                id: true,
-            },
+            where: { status: 'Awaiting_Payment', createdAt: { lt: cutoff } },
+            select: { id: true, userId: true, seq: true },
             take: 200,
         });
-        let cancelled = 0;
-        for (const order of orders) {
-            await this.prisma.$transaction(async (tx) => {
-                const currentOrder = await tx.order.findUnique({
-                    where: {
-                        id: order.id,
-                    },
-                    include: {
-                        items: {
-                            select: {
-                                productId: true,
-                            },
-                        },
-                    },
+        for (const o of orders) {
+            const cancelled = await this.prisma.$transaction(async (tx) => {
+                const r = await tx.order.updateMany({
+                    where: { id: o.id, status: 'Awaiting_Payment' },
+                    data: { status: 'Cancelled' },
                 });
-                if (!currentOrder)
-                    return;
-                const result = await tx.order.updateMany({
-                    where: {
-                        id: order.id,
-                        status: 'Pending_Contact',
-                    },
-                    data: {
-                        status: 'Cancelled',
-                    },
+                if (r.count === 0)
+                    return false;
+                await tx.payment.updateMany({
+                    where: { orderId: o.id, status: 'pending' },
+                    data: { status: 'failed' },
                 });
-                if (result.count === 0)
-                    return;
-                if (currentOrder.orderSource === 'catalog_cart') {
-                    for (const item of currentOrder.items) {
-                        await tx.product.update({
-                            where: {
-                                id: item.productId,
-                            },
-                            data: {
-                                availableQuantity: {
-                                    increment: 1,
-                                },
-                            },
-                        });
-                    }
+                const items = await tx.orderItem.findMany({ where: { orderId: o.id }, select: { productId: true } });
+                for (const i of items) {
+                    await tx.product.update({
+                        where: { id: i.productId },
+                        data: { availableQuantity: { increment: 1 } },
+                    });
                 }
-                cancelled++;
+                return true;
             });
+            if (cancelled) {
+                void this.notifications.notifyUser(o.userId, {
+                    type: 'PAYMENT_EXPIRED',
+                    title: 'انتهت مهلة الدفع',
+                    body: `أُلغي الطلب ${orderNumber(o.seq)} لعدم إتمام الدفع`,
+                    data: { orderId: o.id },
+                });
+            }
         }
-        if (cancelled > 0) {
-            this.log.log(`أُلغي تلقائياً ${cancelled} طلب معلّق`);
-        }
-        return cancelled;
     }
 };
 StaleOrdersService = StaleOrdersService_1 = __decorate([
     Injectable(),
     __metadata("design:paramtypes", [PrismaService,
+        NotificationsService,
         ConfigService])
 ], StaleOrdersService);
 export { StaleOrdersService };

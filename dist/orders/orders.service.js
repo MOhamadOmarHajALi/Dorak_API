@@ -13,8 +13,10 @@ import { paginated, toSkipTake } from '../common/utils/paginate.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { evaluateCart } from './cart.rules.js';
+import { orderStatusNotice } from '../notifications/order-notices.js';
 import { ACTIVE_STATUSES, MAX_ACTIVE_ORDERS, allowedNext, orderNumber, parseOrderNumber, } from './orders.constants.js';
 import { ADMIN_INCLUDE, ORDER_INCLUDE, POST_RENTAL_DELIVERY_FEE, toAdminView, toOrderView, TRIAL_PURCHASE_STATUSES, } from './orders.mapper.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 const NOT_FOUND = {
     code: 'order_not_found',
     message: 'الطلب غير موجود',
@@ -50,10 +52,13 @@ const BLOCK_MESSAGES = {
 };
 let OrdersService = class OrdersService {
     prisma;
-    constructor(prisma) {
+    notifications;
+    constructor(prisma, notifications) {
         this.prisma = prisma;
+        this.notifications = notifications;
     }
     async create(userId, dto) {
+        const method = dto.paymentMethod ?? 'COD';
         const user = await this.prisma.user.findFirst({
             where: {
                 id: userId,
@@ -129,6 +134,7 @@ let OrdersService = class OrdersService {
                 const subtotal = group.reduce((total, line) => total.add(line.unitPrice), zero);
                 const deliveryFee = deliveryUsed ? zero : delivery;
                 deliveryUsed = true;
+                const grandTotal = subtotal.add(deliveryFee);
                 const order = await tx.order.create({
                     data: {
                         userId,
@@ -139,7 +145,10 @@ let OrdersService = class OrdersService {
                         phone: user.phone,
                         subtotal,
                         deliveryFee,
-                        grandTotal: subtotal.add(deliveryFee),
+                        grandTotal,
+                        paymentMethod: method,
+                        status: method === 'NEXI' ? 'Awaiting_Payment' : 'Pending_Contact',
+                        payment: { create: { method, amount: grandTotal } },
                         items: {
                             create: group.map(line => ({
                                 productId: line.product.id,
@@ -154,6 +163,34 @@ let OrdersService = class OrdersService {
             }
             return createdOrders;
         });
+        const numbers = orders.map((o) => orderNumber(o.seq));
+        if (method === 'COD') {
+            for (const o of orders) {
+                void this.notifications.notifyUser(userId, {
+                    type: 'ORDER_CREATED',
+                    title: 'تم استلام طلبك',
+                    body: `طلبك ${orderNumber(o.seq)} قيد المراجعة، سنتواصل معك قريباً`,
+                    data: { orderId: o.id },
+                });
+            }
+            void this.notifications.notifyAdmins({
+                type: 'ORDER_CREATED',
+                title: 'طلب جديد',
+                body: `${numbers.join('، ')} من ${user.firstName} ${user.lastName}`,
+                data: { orderIds: orders.map((o) => o.id) },
+            });
+        }
+        else {
+            for (const o of orders) {
+                void this.notifications.notifyUser(userId, {
+                    type: 'ORDER_CREATED',
+                    title: 'أكمل الدفع',
+                    body: `تم حجز طلبك ${orderNumber(o.seq)}، أكمل الدفع خلال 30 دقيقة`,
+                    data: { orderId: o.id },
+                });
+            }
+        }
+        return { orders: orders.map(toOrderView) };
         return {
             orders: orders.map(toOrderView),
         };
@@ -332,9 +369,18 @@ let OrdersService = class OrdersService {
                                 unitPriceSnapshot: price,
                             }],
                     },
+                    payment: {
+                        create: { method: 'COD', amount: price.add(deliveryFee) },
+                    },
                 },
                 include: ORDER_INCLUDE,
             });
+        });
+        void this.notifications.notifyAdmins({
+            type: 'ORDER_CREATED',
+            title: 'طلب شراء بعد التجربة',
+            body: `طلب جديد ${orderNumber(created.seq)}`,
+            data: { orderId: created.id },
         });
         return toOrderView(created);
     }
@@ -420,7 +466,7 @@ let OrdersService = class OrdersService {
         return toAdminView(order);
     }
     async updateStatus(id, next) {
-        await this.prisma.$transaction(async (tx) => {
+        const orderInfo = await this.prisma.$transaction(async (tx) => {
             const order = await tx.order.findUnique({
                 where: { id },
                 include: {
@@ -482,13 +528,25 @@ let OrdersService = class OrdersService {
                     });
                 }
             }
+            return {
+                userId: order.userId,
+                seq: order.seq,
+            };
         });
+        const notice = orderStatusNotice(next, orderNumber(orderInfo.seq));
+        if (notice) {
+            void this.notifications.notifyUser(orderInfo.userId, {
+                type: 'ORDER_STATUS_CHANGED',
+                ...notice,
+                data: { orderId: id, status: next },
+            });
+        }
         return this.findAdmin(id);
     }
 };
 OrdersService = __decorate([
     Injectable(),
-    __metadata("design:paramtypes", [PrismaService])
+    __metadata("design:paramtypes", [PrismaService, NotificationsService])
 ], OrdersService);
 export { OrdersService };
 //# sourceMappingURL=orders.service.js.map

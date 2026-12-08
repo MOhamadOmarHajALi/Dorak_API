@@ -14,6 +14,7 @@ export const POST_RENTAL_DELIVERY_FEE = 0;
 // البيانات التي نحتاجها عند جلب الطلب
 export const ORDER_INCLUDE = {
   items: {
+    
     orderBy: {
       snapshotTitle: 'asc',
     },
@@ -30,8 +31,13 @@ export const ORDER_INCLUDE = {
           productType: true,
           images: true,
         },
+        
       },
+      
     },
+  },
+  payment: {
+    select: { status: true },
   },
 } satisfies Prisma.OrderInclude;
 
@@ -114,7 +120,8 @@ export function toOrderView(order: OrderRow) {
     deliveryFee: n(order.deliveryFee),
     grandTotal: n(order.grandTotal),
 
-    paymentMethod: order.paymentMethod,
+   paymentMethod: order.paymentMethod,
+    paymentStatus: order.payment?.status ?? null,
     relatedOrderId: order.relatedOrderId,
     createdAt: order.createdAt,
 

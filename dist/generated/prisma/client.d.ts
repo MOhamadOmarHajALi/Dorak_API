@@ -14,3 +14,6 @@ export type PackageGame = Prisma.PackageGameModel;
 export type Order = Prisma.OrderModel;
 export type OrderItem = Prisma.OrderItemModel;
 export type EventRequest = Prisma.EventRequestModel;
+export type Notification = Prisma.NotificationModel;
+export type Payment = Prisma.PaymentModel;
+export type WebhookEvent = Prisma.WebhookEventModel;

@@ -1,8 +1,10 @@
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateEventRequestDto, ListEventRequestsQuery, UpdateEventRequestDto } from './dto/events.dto.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 export declare class EventsService {
     private readonly prisma;
-    constructor(prisma: PrismaService);
+    private readonly notifications;
+    constructor(prisma: PrismaService, notifications: NotificationsService);
     create(dto: CreateEventRequestDto): Promise<{
         id: string;
         status: import("../generated/prisma/enums.js").EventStatus;

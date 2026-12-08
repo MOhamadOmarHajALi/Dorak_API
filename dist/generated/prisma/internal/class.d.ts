@@ -54,5 +54,14 @@ export interface PrismaClient<in LogOpts extends Prisma.LogLevel = never, in out
     get eventRequest(): Prisma.EventRequestDelegate<ExtArgs, {
         omit: OmitOpts;
     }>;
+    get notification(): Prisma.NotificationDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get payment(): Prisma.PaymentDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get webhookEvent(): Prisma.WebhookEventDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
 }
 export declare function getPrismaClientClass(): PrismaClientConstructor;

@@ -19,6 +19,9 @@ export declare const ModelName: {
     readonly Order: "Order";
     readonly OrderItem: "OrderItem";
     readonly EventRequest: "EventRequest";
+    readonly Notification: "Notification";
+    readonly Payment: "Payment";
+    readonly WebhookEvent: "WebhookEvent";
 };
 export type ModelName = (typeof ModelName)[keyof typeof ModelName];
 export declare const TransactionIsolationLevel: {
@@ -147,6 +150,35 @@ export declare const EventRequestScalarFieldEnum: {
     readonly updatedAt: "updatedAt";
 };
 export type EventRequestScalarFieldEnum = (typeof EventRequestScalarFieldEnum)[keyof typeof EventRequestScalarFieldEnum];
+export declare const NotificationScalarFieldEnum: {
+    readonly id: "id";
+    readonly userId: "userId";
+    readonly type: "type";
+    readonly title: "title";
+    readonly body: "body";
+    readonly data: "data";
+    readonly readAt: "readAt";
+    readonly createdAt: "createdAt";
+};
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum];
+export declare const PaymentScalarFieldEnum: {
+    readonly id: "id";
+    readonly orderId: "orderId";
+    readonly method: "method";
+    readonly status: "status";
+    readonly amount: "amount";
+    readonly nexiPaymentId: "nexiPaymentId";
+    readonly collectedById: "collectedById";
+    readonly collectedAt: "collectedAt";
+    readonly paidAt: "paidAt";
+    readonly createdAt: "createdAt";
+};
+export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum];
+export declare const WebhookEventScalarFieldEnum: {
+    readonly eventId: "eventId";
+    readonly createdAt: "createdAt";
+};
+export type WebhookEventScalarFieldEnum = (typeof WebhookEventScalarFieldEnum)[keyof typeof WebhookEventScalarFieldEnum];
 export declare const SortOrder: {
     readonly asc: "asc";
     readonly desc: "desc";

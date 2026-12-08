@@ -7,11 +7,15 @@ export function parseOrderNumber(text) {
     const seq = m ? Number(m[1]) - ORDER_NUMBER_BASE : 0;
     return seq > 0 ? seq : null;
 }
-export const ACTIVE_STATUSES = ['Pending_Contact', 'Confirmed', 'Out_for_Delivery', 'Rental_Active'];
+export const ACTIVE_STATUSES = [
+    'Awaiting_Payment', 'Pending_Contact', 'Confirmed', 'Out_for_Delivery', 'Rental_Active',
+];
 const RENT_FLOW = ['Pending_Contact', 'Confirmed', 'Out_for_Delivery', 'Rental_Active', 'Returned_Completed'];
 const BUY_FLOW = ['Pending_Contact', 'Confirmed', 'Out_for_Delivery', 'Purchased_Completed'];
 const CANCELLABLE = ['Pending_Contact', 'Confirmed', 'Out_for_Delivery'];
 export function allowedNext(o) {
+    if (o.status === 'Awaiting_Payment')
+        return ['Cancelled'];
     const flow = o.orderType === 'rent' ? RENT_FLOW : BUY_FLOW;
     const i = flow.indexOf(o.status);
     if (i === -1 || i === flow.length - 1)

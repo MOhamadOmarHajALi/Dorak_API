@@ -1,4 +1,4 @@
-import { Governorate, OrderStatus, OrderType } from '../../generated/prisma/client.js';
+import { Governorate, OrderStatus, OrderType, PaymentMethod } from '../../generated/prisma/client.js';
 import { PaginationDto } from '../../common/dto/pagination.dto.js';
 export declare class CartItemDto {
     productId: string;
@@ -12,6 +12,7 @@ export declare class CreateOrderDto {
     items: CartItemDto[];
     addressDetails: string;
     acceptTerms: boolean;
+    paymentMethod?: PaymentMethod;
 }
 export declare class ListMyOrdersQuery extends PaginationDto {
     status?: OrderStatus;

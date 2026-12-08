@@ -1,9 +1,11 @@
 import type { OrderStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateOrderDto, ListAdminOrdersQuery, ListMyOrdersQuery, PostRentalPurchaseDto } from './dto/create-order.dto.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 export declare class OrdersService {
     private readonly prisma;
-    constructor(prisma: PrismaService);
+    private readonly notifications;
+    constructor(prisma: PrismaService, notifications: NotificationsService);
     create(userId: string, dto: CreateOrderDto): Promise<{
         orders: {
             id: string;
@@ -18,7 +20,8 @@ export declare class OrdersService {
             subtotal: number;
             deliveryFee: number;
             grandTotal: number;
-            paymentMethod: "COD";
+            paymentMethod: import("../generated/prisma/enums.js").PaymentMethod;
+            paymentStatus: import("../generated/prisma/enums.js").PaymentStatus | null;
             relatedOrderId: string | null;
             createdAt: Date;
             canBuyAfterTrial: boolean;
@@ -48,7 +51,8 @@ export declare class OrdersService {
         subtotal: number;
         deliveryFee: number;
         grandTotal: number;
-        paymentMethod: "COD";
+        paymentMethod: import("../generated/prisma/enums.js").PaymentMethod;
+        paymentStatus: import("../generated/prisma/enums.js").PaymentStatus | null;
         relatedOrderId: string | null;
         createdAt: Date;
         canBuyAfterTrial: boolean;
@@ -77,7 +81,8 @@ export declare class OrdersService {
         subtotal: number;
         deliveryFee: number;
         grandTotal: number;
-        paymentMethod: "COD";
+        paymentMethod: import("../generated/prisma/enums.js").PaymentMethod;
+        paymentStatus: import("../generated/prisma/enums.js").PaymentStatus | null;
         relatedOrderId: string | null;
         createdAt: Date;
         canBuyAfterTrial: boolean;
@@ -136,7 +141,8 @@ export declare class OrdersService {
         subtotal: number;
         deliveryFee: number;
         grandTotal: number;
-        paymentMethod: "COD";
+        paymentMethod: import("../generated/prisma/enums.js").PaymentMethod;
+        paymentStatus: import("../generated/prisma/enums.js").PaymentStatus | null;
         relatedOrderId: string | null;
         createdAt: Date;
         canBuyAfterTrial: boolean;
@@ -172,7 +178,8 @@ export declare class OrdersService {
         subtotal: number;
         deliveryFee: number;
         grandTotal: number;
-        paymentMethod: "COD";
+        paymentMethod: import("../generated/prisma/enums.js").PaymentMethod;
+        paymentStatus: import("../generated/prisma/enums.js").PaymentStatus | null;
         relatedOrderId: string | null;
         createdAt: Date;
         canBuyAfterTrial: boolean;
@@ -208,7 +215,8 @@ export declare class OrdersService {
         subtotal: number;
         deliveryFee: number;
         grandTotal: number;
-        paymentMethod: "COD";
+        paymentMethod: import("../generated/prisma/enums.js").PaymentMethod;
+        paymentStatus: import("../generated/prisma/enums.js").PaymentStatus | null;
         relatedOrderId: string | null;
         createdAt: Date;
         canBuyAfterTrial: boolean;
@@ -244,7 +252,8 @@ export declare class OrdersService {
         subtotal: number;
         deliveryFee: number;
         grandTotal: number;
-        paymentMethod: "COD";
+        paymentMethod: import("../generated/prisma/enums.js").PaymentMethod;
+        paymentStatus: import("../generated/prisma/enums.js").PaymentStatus | null;
         relatedOrderId: string | null;
         createdAt: Date;
         canBuyAfterTrial: boolean;

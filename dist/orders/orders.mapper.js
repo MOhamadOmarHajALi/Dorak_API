@@ -25,6 +25,9 @@ export const ORDER_INCLUDE = {
             },
         },
     },
+    payment: {
+        select: { status: true },
+    },
 };
 export const ADMIN_INCLUDE = {
     ...ORDER_INCLUDE,
@@ -74,6 +77,7 @@ export function toOrderView(order) {
         deliveryFee: n(order.deliveryFee),
         grandTotal: n(order.grandTotal),
         paymentMethod: order.paymentMethod,
+        paymentStatus: order.payment?.status ?? null,
         relatedOrderId: order.relatedOrderId,
         createdAt: order.createdAt,
         canBuyAfterTrial,
