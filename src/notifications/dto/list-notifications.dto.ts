@@ -1,0 +1,9 @@
+
+import { IsOptional, IsIn } from 'class-validator';
+import { PaginationDto } from '../../common/dto/pagination.dto.js';
+
+export class ListNotificationsQuery extends PaginationDto {
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  unread?: string;
+}

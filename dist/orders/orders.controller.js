@@ -69,15 +69,12 @@ let OrdersController = class OrdersController {
     create(u, dto) { return this.orders.create(u.id, dto); }
     mine(u, q) { return this.orders.listMine(u.id, q); }
     one(u, id) { return this.orders.findMine(u.id, id); }
-<<<<<<< HEAD
     purchaseOptions(u, id) {
         return this.orders.purchaseOptions(u.id, id);
     }
     postRentalPurchase(u, id, dto) {
         return this.orders.postRentalPurchase(u.id, id, dto);
     }
-=======
->>>>>>> a3b2f5582a1d68665d07a95ded667dc8ee54ea1e
 };
 __decorate([
     Post(),
@@ -107,7 +104,6 @@ __decorate([
     __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", void 0)
 ], OrdersController.prototype, "one", null);
-<<<<<<< HEAD
 __decorate([
     Get('me/:id/purchase-options'),
     openapi.ApiResponse({ status: 200, type: Object }),
@@ -128,8 +124,6 @@ __decorate([
     __metadata("design:paramtypes", [Object, String, PostRentalPurchaseDto]),
     __metadata("design:returntype", void 0)
 ], OrdersController.prototype, "postRentalPurchase", null);
-=======
->>>>>>> a3b2f5582a1d68665d07a95ded667dc8ee54ea1e
 OrdersController = __decorate([
     ApiBearerAuth(),
     Controller('orders'),
@@ -147,15 +141,6 @@ let AdminOrdersController = class AdminOrdersController {
     status(id, dto) {
         return this.orders.updateStatus(id, dto.status);
     }
-<<<<<<< HEAD
-=======
-    purchaseOptions(u, id) {
-        return this.orders.purchaseOptions(u.id, id);
-    }
-    postRentalPurchase(u, id, dto) {
-        return this.orders.postRentalPurchase(u.id, id, dto);
-    }
->>>>>>> a3b2f5582a1d68665d07a95ded667dc8ee54ea1e
 };
 __decorate([
     Get(),
@@ -182,29 +167,6 @@ __decorate([
     __metadata("design:paramtypes", [String, UpdateOrderStatusDto]),
     __metadata("design:returntype", void 0)
 ], AdminOrdersController.prototype, "status", null);
-<<<<<<< HEAD
-=======
-__decorate([
-    Get('me/:id/purchase-options'),
-    openapi.ApiResponse({ status: 200, type: Object }),
-    __param(0, CurrentUser()),
-    __param(1, Param('id', ParseUUIDPipe)),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String]),
-    __metadata("design:returntype", void 0)
-], AdminOrdersController.prototype, "purchaseOptions", null);
-__decorate([
-    Post(':id/post-rental-purchase'),
-    Throttle({ default: { limit: 5, ttl: 60_000 } }),
-    openapi.ApiResponse({ status: 201 }),
-    __param(0, CurrentUser()),
-    __param(1, Param('id', ParseUUIDPipe)),
-    __param(2, Body()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String, PostRentalPurchaseDto]),
-    __metadata("design:returntype", void 0)
-], AdminOrdersController.prototype, "postRentalPurchase", null);
->>>>>>> a3b2f5582a1d68665d07a95ded667dc8ee54ea1e
 AdminOrdersController = __decorate([
     ApiBearerAuth(),
     Controller('admin/orders'),

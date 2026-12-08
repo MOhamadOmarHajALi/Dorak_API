@@ -7,20 +7,42 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException, } from '@nestjs/common';
 import { GOVERNORATES } from '../common/config/governorates.js';
 import { paginated, toSkipTake } from '../common/utils/paginate.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { evaluateCart } from './cart.rules.js';
-import { ACTIVE_STATUSES, MAX_ACTIVE_ORDERS, allowedNext, orderNumber, parseOrderNumber } from './orders.constants.js';
-import { ADMIN_INCLUDE, ORDER_INCLUDE, POST_RENTAL_DELIVERY_FEE, toAdminView, toOrderView, TRIAL_PURCHASE_STATUSES } from './orders.mapper.js';
-const NOT_FOUND = { code: 'order_not_found', message: 'الطلب غير موجود' };
-const endOfDay = (s) => (s.length === 10 ? new Date(`${s}T23:59:59.999Z`) : new Date(s));
-const num = (d) => d.toNumber();
+import { ACTIVE_STATUSES, MAX_ACTIVE_ORDERS, allowedNext, orderNumber, parseOrderNumber, } from './orders.constants.js';
+import { ADMIN_INCLUDE, ORDER_INCLUDE, POST_RENTAL_DELIVERY_FEE, toAdminView, toOrderView, TRIAL_PURCHASE_STATUSES, } from './orders.mapper.js';
+const NOT_FOUND = {
+    code: 'order_not_found',
+    message: 'الطلب غير موجود',
+};
+const endOfDay = (date) => date.length === 10
+    ? new Date(`${date}T23:59:59.999Z`)
+    : new Date(date);
+const num = (price) => price.toNumber();
 const TRIAL_INCLUDE = {
-    items: { include: { product: { include: { games: { orderBy: { slotOrder: 'asc' } } } } } },
-    followUps: { where: { status: { not: 'Cancelled' } }, include: { items: { select: { packageGameId: true } } } },
+    items: {
+        include: {
+            product: {
+                include: {
+                    games: {
+                        orderBy: { slotOrder: 'asc' },
+                    },
+                },
+            },
+        },
+    },
+    followUps: {
+        where: { status: { not: 'Cancelled' } },
+        include: {
+            items: {
+                select: { packageGameId: true },
+            },
+        },
+    },
 };
 const BLOCK_MESSAGES = {
     not_a_package_rental: 'الشراء بعد التجربة متاح لطلبات إيجار الباقات فقط',
@@ -32,135 +54,236 @@ let OrdersService = class OrdersService {
         this.prisma = prisma;
     }
     async create(userId, dto) {
-        const user = await this.prisma.user.findFirst({ where: { id: userId, deletedAt: null } });
-        if (!user)
-            throw new UnauthorizedException({ code: 'user_not_found', message: 'الحساب غير موجود' });
-        const active = await this.prisma.order.count({ where: { userId, status: { in: ACTIVE_STATUSES } } });
-        if (active >= MAX_ACTIVE_ORDERS) {
-            throw new ConflictException({ code: 'too_many_active_orders', message: 'لديك عدد كبير من الطلبات النشطة، أكمل طلباتك الحالية أولاً' });
+        const user = await this.prisma.user.findFirst({
+            where: {
+                id: userId,
+                deletedAt: null,
+            },
+        });
+        if (!user) {
+            throw new UnauthorizedException({
+                code: 'user_not_found',
+                message: 'الحساب غير موجود',
+            });
+        }
+        const activeOrders = await this.prisma.order.count({
+            where: {
+                userId,
+                status: { in: ACTIVE_STATUSES },
+            },
+        });
+        if (activeOrders >= MAX_ACTIVE_ORDERS) {
+            throw new ConflictException({
+                code: 'too_many_active_orders',
+                message: 'لديك عدد كبير من الطلبات النشطة، أكمل طلباتك الحالية أولاً',
+            });
         }
         const orders = await this.prisma.$transaction(async (tx) => {
-            const products = await tx.product.findMany({ where: { id: { in: dto.items.map((i) => i.productId) } } });
+            const productIds = dto.items.map(item => item.productId);
+            const products = await tx.product.findMany({
+                where: {
+                    id: { in: productIds },
+                },
+            });
             const { lines, issues } = evaluateCart(dto.items, products);
-            if (issues.length) {
-                throw new BadRequestException({ code: 'cart_invalid', message: 'السلة تحتوي عناصر غير صالحة', details: { issues } });
+            if (issues.length > 0) {
+                throw new BadRequestException({
+                    code: 'cart_invalid',
+                    message: 'السلة تحتوي عناصر غير صالحة',
+                    details: { issues },
+                });
             }
             const unavailable = [];
-            for (const id of lines.map((l) => l.product.id).sort()) {
-                const n = await tx.$executeRaw `
-          UPDATE "Product" SET "availableQuantity" = "availableQuantity" - 1
-          WHERE id = ${id}::uuid AND "isActive" = true AND "availableQuantity" > 0`;
-                if (n === 0)
+            const sortedIds = lines
+                .map(line => line.product.id)
+                .sort();
+            for (const id of sortedIds) {
+                const updated = await tx.$executeRaw `
+          UPDATE "Product"
+          SET "availableQuantity" = "availableQuantity" - 1
+          WHERE id = ${id}::uuid
+          AND "isActive" = true
+          AND "availableQuantity" > 0
+        `;
+                if (updated === 0) {
                     unavailable.push(id);
+                }
             }
-            if (unavailable.length) {
+            if (unavailable.length > 0) {
                 throw new ConflictException({
-                    code: 'out_of_stock', message: 'بعض المنتجات لم تعد متاحة', details: { unavailableProductIds: unavailable },
+                    code: 'out_of_stock',
+                    message: 'بعض المنتجات لم تعد متاحة',
+                    details: {
+                        unavailableProductIds: unavailable,
+                    },
                 });
             }
             const zero = new Prisma.Decimal(0);
-            const fee = new Prisma.Decimal(GOVERNORATES[user.governorate].deliveryFee);
-            let feeCharged = false;
-            const created = [];
+            const delivery = new Prisma.Decimal(GOVERNORATES[user.governorate].deliveryFee);
+            let deliveryUsed = false;
+            const createdOrders = [];
             for (const type of ['rent', 'buy']) {
-                const group = lines.filter((l) => l.type === type);
-                if (!group.length)
+                const group = lines.filter(line => line.type === type);
+                if (group.length === 0)
                     continue;
-                const subtotal = group.reduce((s, l) => s.add(l.unitPrice), zero);
-                const deliveryFee = feeCharged ? zero : fee;
-                feeCharged = true;
-                created.push(await tx.order.create({
+                const subtotal = group.reduce((total, line) => total.add(line.unitPrice), zero);
+                const deliveryFee = deliveryUsed ? zero : delivery;
+                deliveryUsed = true;
+                const order = await tx.order.create({
                     data: {
-                        userId, orderType: type, orderSource: 'catalog_cart', governorate: user.governorate,
-                        addressDetails: dto.addressDetails, phone: user.phone,
-                        subtotal, deliveryFee, grandTotal: subtotal.add(deliveryFee),
+                        userId,
+                        orderType: type,
+                        orderSource: 'catalog_cart',
+                        governorate: user.governorate,
+                        addressDetails: dto.addressDetails,
+                        phone: user.phone,
+                        subtotal,
+                        deliveryFee,
+                        grandTotal: subtotal.add(deliveryFee),
                         items: {
-                            create: group.map((l) => ({
-                                productId: l.product.id, snapshotTitle: l.product.name, unitPriceSnapshot: l.unitPrice,
+                            create: group.map(line => ({
+                                productId: line.product.id,
+                                snapshotTitle: line.product.name,
+                                unitPriceSnapshot: line.unitPrice,
                             })),
                         },
                     },
                     include: ORDER_INCLUDE,
-                }));
+                });
+                createdOrders.push(order);
             }
-            return created;
+            return createdOrders;
         });
-        return { orders: orders.map(toOrderView) };
+        return {
+            orders: orders.map(toOrderView),
+        };
     }
     async listMine(userId, q) {
-        const where = { userId, ...(q.status && { status: q.status }) };
-        const [rows, total] = await this.prisma.$transaction([
-            this.prisma.order.findMany({ where, orderBy: { createdAt: 'desc' }, ...toSkipTake(q), include: ORDER_INCLUDE }),
+        const where = {
+            userId,
+            ...(q.status && { status: q.status }),
+        };
+        const [orders, total] = await this.prisma.$transaction([
+            this.prisma.order.findMany({
+                where,
+                orderBy: { createdAt: 'desc' },
+                ...toSkipTake(q),
+                include: ORDER_INCLUDE,
+            }),
             this.prisma.order.count({ where }),
         ]);
-        return paginated(rows.map(toOrderView), total, q);
+        return paginated(orders.map(toOrderView), total, q);
     }
     async findMine(userId, id) {
-        const o = await this.prisma.order.findFirst({ where: { id, userId }, include: ORDER_INCLUDE });
-        if (!o)
+        const order = await this.prisma.order.findFirst({
+            where: { id, userId },
+            include: ORDER_INCLUDE,
+        });
+        if (!order) {
             throw new NotFoundException(NOT_FOUND);
-        return toOrderView(o);
+        }
+        return toOrderView(order);
     }
-    trialState(o) {
-        const pkg = o.items.find((i) => i.product.productType === 'package');
-        const requestedGames = new Set(o.followUps.flatMap((f) => f.items.map((i) => i.packageGameId)).filter((x) => !!x));
-        const fullRequested = o.followUps.some((f) => f.items.some((i) => i.packageGameId === null));
+    trialState(order) {
+        const packageItem = order.items.find(item => item.product.productType === 'package');
+        const requestedGames = new Set(order.followUps
+            .flatMap(followUp => followUp.items.map(item => item.packageGameId))
+            .filter((id) => !!id));
+        const fullRequested = order.followUps.some(followUp => followUp.items.some(item => item.packageGameId === null));
         let blocked = null;
-        if (o.orderType !== 'rent' || !pkg)
+        if (order.orderType !== 'rent' || !packageItem) {
             blocked = 'not_a_package_rental';
-        else if (!TRIAL_PURCHASE_STATUSES.includes(o.status))
+        }
+        else if (!TRIAL_PURCHASE_STATUSES.includes(order.status)) {
             blocked = 'not_received_yet';
-        return { pkg, requestedGames, fullRequested, blocked };
+        }
+        return {
+            pkg: packageItem,
+            requestedGames,
+            fullRequested,
+            blocked,
+        };
     }
     async purchaseOptions(userId, id) {
-        const o = await this.prisma.order.findFirst({ where: { id, userId }, include: TRIAL_INCLUDE });
-        if (!o)
+        const order = await this.prisma.order.findFirst({
+            where: { id, userId },
+            include: TRIAL_INCLUDE,
+        });
+        if (!order) {
             throw new NotFoundException(NOT_FOUND);
-        const s = this.trialState(o);
-        if (s.blocked || !s.pkg) {
-            const reason = s.blocked ?? 'not_a_package_rental';
-            return { eligible: false, reason, message: BLOCK_MESSAGES[reason], options: [] };
         }
-        const p = s.pkg.product;
+        const state = this.trialState(order);
+        if (state.blocked || !state.pkg) {
+            const reason = state.blocked ?? 'not_a_package_rental';
+            return {
+                eligible: false,
+                reason,
+                message: BLOCK_MESSAGES[reason],
+                options: [],
+            };
+        }
+        const product = state.pkg.product;
+        const games = product.games.map(game => ({
+            scope: 'game',
+            packageGameId: game.id,
+            slot: game.slotOrder,
+            name: game.name,
+            price: num(game.singlePurchasePrice),
+            requested: state.requestedGames.has(game.id),
+            disabled: state.fullRequested ||
+                state.requestedGames.has(game.id),
+        }));
+        const packageOption = {
+            scope: 'package',
+            packageGameId: null,
+            slot: null,
+            name: product.name,
+            price: num(product.purchasePrice),
+            requested: state.fullRequested,
+            disabled: state.fullRequested ||
+                state.requestedGames.size > 0,
+        };
         return {
             eligible: true,
-            orderNumber: orderNumber(o.seq),
-            options: [
-                ...p.games.map((g) => ({
-                    scope: 'game', packageGameId: g.id, slot: g.slotOrder, name: g.name,
-                    price: num(g.singlePurchasePrice),
-                    requested: s.requestedGames.has(g.id),
-                    disabled: s.fullRequested || s.requestedGames.has(g.id),
-                })),
-                {
-                    scope: 'package', packageGameId: null, slot: null, name: p.name,
-                    price: num(p.purchasePrice),
-                    requested: s.fullRequested,
-                    disabled: s.fullRequested || s.requestedGames.size > 0,
-                },
-            ],
+            orderNumber: orderNumber(order.seq),
+            options: [...games, packageOption],
         };
     }
     async postRentalPurchase(userId, rentalId, dto) {
         const created = await this.prisma.$transaction(async (tx) => {
-            await tx.$queryRaw `SELECT id FROM "Order" WHERE id = ${rentalId}::uuid AND "userId" = ${userId}::uuid FOR UPDATE`;
-            const rental = await tx.order.findFirst({ where: { id: rentalId, userId }, include: TRIAL_INCLUDE });
-            if (!rental)
+            await tx.$queryRaw `
+        SELECT id FROM "Order"
+        WHERE id = ${rentalId}::uuid
+        AND "userId" = ${userId}::uuid
+        FOR UPDATE
+      `;
+            const rental = await tx.order.findFirst({
+                where: { id: rentalId, userId },
+                include: TRIAL_INCLUDE,
+            });
+            if (!rental) {
                 throw new NotFoundException(NOT_FOUND);
-            const s = this.trialState(rental);
-            if (s.blocked || !s.pkg) {
-                const reason = s.blocked ?? 'not_a_package_rental';
-                throw new ConflictException({ code: reason, message: BLOCK_MESSAGES[reason] });
             }
-            const product = s.pkg.product;
+            const state = this.trialState(rental);
+            if (state.blocked || !state.pkg) {
+                const reason = state.blocked ?? 'not_a_package_rental';
+                throw new ConflictException({
+                    code: reason,
+                    message: BLOCK_MESSAGES[reason],
+                });
+            }
+            const product = state.pkg.product;
             let price;
             let title;
             let packageGameId = null;
             if (dto.scope === 'package') {
                 if (dto.packageGameId) {
-                    throw new BadRequestException({ code: 'unexpected_game', message: 'لا تُرسَل لعبة عند شراء الباقة كاملة' });
+                    throw new BadRequestException({
+                        code: 'unexpected_game',
+                        message: 'لا تُرسَل لعبة عند شراء الباقة كاملة',
+                    });
                 }
-                if (s.fullRequested || s.requestedGames.size > 0) {
+                if (state.fullRequested || state.requestedGames.size > 0) {
                     throw new ConflictException({
                         code: 'package_purchase_conflict',
                         message: 'سبق طلب شراء من هذه الباقة، لا يمكن طلب الباقة كاملة',
@@ -170,24 +293,45 @@ let OrdersService = class OrdersService {
                 title = product.name;
             }
             else {
-                const game = product.games.find((g) => g.id === dto.packageGameId);
+                const game = product.games.find(item => item.id === dto.packageGameId);
                 if (!game) {
-                    throw new BadRequestException({ code: 'game_not_in_package', message: 'اللعبة ليست ضمن باقة هذا الطلب' });
+                    throw new BadRequestException({
+                        code: 'game_not_in_package',
+                        message: 'اللعبة ليست ضمن باقة هذا الطلب',
+                    });
                 }
-                if (s.fullRequested || s.requestedGames.has(game.id)) {
-                    throw new ConflictException({ code: 'already_requested', message: 'سبق طلب شراء هذه اللعبة' });
+                if (state.fullRequested ||
+                    state.requestedGames.has(game.id)) {
+                    throw new ConflictException({
+                        code: 'already_requested',
+                        message: 'سبق طلب شراء هذه اللعبة',
+                    });
                 }
                 price = game.singlePurchasePrice;
                 title = game.name;
                 packageGameId = game.id;
             }
-            const fee = new Prisma.Decimal(POST_RENTAL_DELIVERY_FEE);
+            const deliveryFee = new Prisma.Decimal(POST_RENTAL_DELIVERY_FEE);
             return tx.order.create({
                 data: {
-                    userId, orderType: 'buy', orderSource: 'post_rental_buy', relatedOrderId: rental.id,
-                    governorate: rental.governorate, addressDetails: rental.addressDetails, phone: rental.phone,
-                    subtotal: price, deliveryFee: fee, grandTotal: price.add(fee),
-                    items: { create: [{ productId: product.id, packageGameId, snapshotTitle: title, unitPriceSnapshot: price }] },
+                    userId,
+                    orderType: 'buy',
+                    orderSource: 'post_rental_buy',
+                    relatedOrderId: rental.id,
+                    governorate: rental.governorate,
+                    addressDetails: rental.addressDetails,
+                    phone: rental.phone,
+                    subtotal: price,
+                    deliveryFee,
+                    grandTotal: price.add(deliveryFee),
+                    items: {
+                        create: [{
+                                productId: product.id,
+                                packageGameId,
+                                snapshotTitle: title,
+                                unitPriceSnapshot: price,
+                            }],
+                    },
                 },
                 include: ORDER_INCLUDE,
             });
@@ -198,65 +342,144 @@ let OrdersService = class OrdersService {
         const search = [];
         if (q.q) {
             const seq = parseOrderNumber(q.q);
-            if (seq)
+            if (seq) {
                 search.push({ seq });
+            }
             search.push({
                 user: {
                     OR: [
-                        { firstName: { contains: q.q, mode: 'insensitive' } },
-                        { lastName: { contains: q.q, mode: 'insensitive' } },
-                        { phone: { contains: q.q } },
+                        {
+                            firstName: {
+                                contains: q.q,
+                                mode: 'insensitive',
+                            },
+                        },
+                        {
+                            lastName: {
+                                contains: q.q,
+                                mode: 'insensitive',
+                            },
+                        },
+                        {
+                            phone: {
+                                contains: q.q,
+                            },
+                        },
                     ],
                 },
             });
         }
         const where = {
             ...(q.status && { status: q.status }),
-            ...(q.governorate && { governorate: q.governorate }),
-            ...(q.kind === 'rent' && { orderType: 'rent' }),
-            ...(q.kind === 'buy' && { orderType: 'buy', orderSource: 'catalog_cart' }),
-            ...(q.kind === 'buy_after_trial' && { orderSource: 'post_rental_buy' }),
-            ...((q.from || q.to) && {
-                createdAt: { ...(q.from && { gte: new Date(q.from) }), ...(q.to && { lte: endOfDay(q.to) }) },
+            ...(q.governorate && {
+                governorate: q.governorate,
             }),
-            ...(search.length && { OR: search }),
+            ...(q.kind === 'rent' && {
+                orderType: 'rent',
+            }),
+            ...(q.kind === 'buy' && {
+                orderType: 'buy',
+                orderSource: 'catalog_cart',
+            }),
+            ...(q.kind === 'buy_after_trial' && {
+                orderSource: 'post_rental_buy',
+            }),
+            ...((q.from || q.to) && {
+                createdAt: {
+                    ...(q.from && {
+                        gte: new Date(q.from),
+                    }),
+                    ...(q.to && {
+                        lte: endOfDay(q.to),
+                    }),
+                },
+            }),
+            ...(search.length > 0 && {
+                OR: search,
+            }),
         };
-        const [rows, total] = await this.prisma.$transaction([
-            this.prisma.order.findMany({ where, orderBy: { createdAt: 'desc' }, ...toSkipTake(q), include: ADMIN_INCLUDE }),
+        const [orders, total] = await this.prisma.$transaction([
+            this.prisma.order.findMany({
+                where,
+                orderBy: { createdAt: 'desc' },
+                ...toSkipTake(q),
+                include: ADMIN_INCLUDE,
+            }),
             this.prisma.order.count({ where }),
         ]);
-        return paginated(rows.map(toAdminView), total, q);
+        return paginated(orders.map(toAdminView), total, q);
     }
     async findAdmin(id) {
-        const o = await this.prisma.order.findUnique({ where: { id }, include: ADMIN_INCLUDE });
-        if (!o)
+        const order = await this.prisma.order.findUnique({
+            where: { id },
+            include: ADMIN_INCLUDE,
+        });
+        if (!order) {
             throw new NotFoundException(NOT_FOUND);
-        return toAdminView(o);
+        }
+        return toAdminView(order);
     }
     async updateStatus(id, next) {
         await this.prisma.$transaction(async (tx) => {
-            const o = await tx.order.findUnique({ where: { id }, include: { items: { select: { productId: true } } } });
-            if (!o)
+            const order = await tx.order.findUnique({
+                where: { id },
+                include: {
+                    items: {
+                        select: { productId: true },
+                    },
+                },
+            });
+            if (!order) {
                 throw new NotFoundException(NOT_FOUND);
-            const allowed = allowedNext(o);
+            }
+            const allowed = allowedNext(order);
             if (!allowed.includes(next)) {
                 throw new ConflictException({
-                    code: 'invalid_transition', message: 'انتقال حالة غير مسموح', details: { from: o.status, to: next, allowed },
+                    code: 'invalid_transition',
+                    message: 'انتقال حالة غير مسموح',
+                    details: {
+                        from: order.status,
+                        to: next,
+                        allowed,
+                    },
                 });
             }
-            const { count } = await tx.order.updateMany({ where: { id, status: o.status }, data: { status: next } });
-            if (count === 0)
-                throw new ConflictException({ code: 'status_changed', message: 'تغيّرت حالة الطلب، أعد المحاولة' });
-            const fromCatalog = o.orderSource === 'catalog_cart';
-            const restore = next === 'Returned_Completed' || (next === 'Cancelled' && fromCatalog);
+            const result = await tx.order.updateMany({
+                where: {
+                    id,
+                    status: order.status,
+                },
+                data: {
+                    status: next,
+                },
+            });
+            if (result.count === 0) {
+                throw new ConflictException({
+                    code: 'status_changed',
+                    message: 'تغيّرت حالة الطلب، أعد المحاولة',
+                });
+            }
+            const fromCatalog = order.orderSource === 'catalog_cart';
+            const restore = next === 'Returned_Completed' ||
+                (next === 'Cancelled' && fromCatalog);
             if (restore) {
-                for (const i of o.items) {
-                    await tx.product.update({ where: { id: i.productId }, data: { availableQuantity: { increment: 1 } } });
+                for (const item of order.items) {
+                    await tx.product.update({
+                        where: { id: item.productId },
+                        data: {
+                            availableQuantity: { increment: 1 },
+                        },
+                    });
                 }
             }
             if (next === 'Purchased_Completed' && fromCatalog) {
-                for (const i of o.items) {
-                    await tx.product.update({ where: { id: i.productId }, data: { totalQuantity: { decrement: 1 } } });
+                for (const item of order.items) {
+                    await tx.product.update({
+                        where: { id: item.productId },
+                        data: {
+                            totalQuantity: { decrement: 1 },
+                        },
+                    });
                 }
             }
         });

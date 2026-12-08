@@ -1,57 +1,107 @@
 import { GOVERNORATES } from '../common/config/governorates.js';
 import { allowedNext, orderNumber } from './orders.constants.js';
-export const TRIAL_PURCHASE_STATUSES = ['Rental_Active', 'Returned_Completed'];
+export const TRIAL_PURCHASE_STATUSES = [
+    'Rental_Active',
+    'Returned_Completed',
+];
 export const POST_RENTAL_DELIVERY_FEE = 0;
 export const ORDER_INCLUDE = {
     items: {
-        orderBy: { snapshotTitle: 'asc' },
+        orderBy: {
+            snapshotTitle: 'asc',
+        },
         select: {
-            id: true, productId: true, packageGameId: true, snapshotTitle: true, unitPriceSnapshot: true,
-            product: { select: { slug: true, productType: true, images: true } },
+            id: true,
+            productId: true,
+            packageGameId: true,
+            snapshotTitle: true,
+            unitPriceSnapshot: true,
+            product: {
+                select: {
+                    slug: true,
+                    productType: true,
+                    images: true,
+                },
+            },
         },
     },
 };
 export const ADMIN_INCLUDE = {
     ...ORDER_INCLUDE,
-    user: { select: { id: true, firstName: true, lastName: true, phone: true } },
-    relatedOrder: { select: { seq: true } },
+    user: {
+        select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            phone: true,
+        },
+    },
+    relatedOrder: {
+        select: {
+            seq: true,
+        },
+    },
 };
-const n = (d) => d.toNumber();
-const cover = (images) => (Array.isArray(images) && typeof images[0] === 'string' ? images[0] : null);
-export const kindOf = (o) => o.orderSource === 'post_rental_buy' ? 'buy_after_trial' : o.orderType;
-export function toOrderView(o) {
+const n = (value) => value.toNumber();
+const cover = (images) => {
+    if (!Array.isArray(images))
+        return null;
+    if (typeof images[0] !== 'string')
+        return null;
+    return images[0];
+};
+export const kindOf = (order) => {
+    if (order.orderSource === 'post_rental_buy') {
+        return 'buy_after_trial';
+    }
+    return order.orderType;
+};
+export function toOrderView(order) {
+    const canBuyAfterTrial = order.orderType === 'rent' &&
+        TRIAL_PURCHASE_STATUSES.includes(order.status) &&
+        order.items.some((item) => item.product.productType === 'package');
     return {
-        id: o.id,
-        orderNumber: orderNumber(o.seq),
-        kind: kindOf(o),
-        orderType: o.orderType,
-        orderSource: o.orderSource,
-        status: o.status,
-        governorate: GOVERNORATES[o.governorate].nameAr,
-        addressDetails: o.addressDetails,
-        phone: o.phone,
-        subtotal: n(o.subtotal),
-        deliveryFee: n(o.deliveryFee),
-        grandTotal: n(o.grandTotal),
-        paymentMethod: o.paymentMethod,
-        relatedOrderId: o.relatedOrderId,
-        createdAt: o.createdAt,
-        canBuyAfterTrial: o.orderType === 'rent' &&
-            TRIAL_PURCHASE_STATUSES.includes(o.status) &&
-            o.items.some((i) => i.product.productType === 'package'),
-        items: o.items.map((i) => ({
-            id: i.id, productId: i.productId, packageGameId: i.packageGameId, slug: i.product.slug,
-            productType: i.product.productType, title: i.snapshotTitle, type: o.orderType,
-            unitPrice: n(i.unitPriceSnapshot), cover: cover(i.product.images),
+        id: order.id,
+        orderNumber: orderNumber(order.seq),
+        kind: kindOf(order),
+        orderType: order.orderType,
+        orderSource: order.orderSource,
+        status: order.status,
+        governorate: GOVERNORATES[order.governorate].nameAr,
+        addressDetails: order.addressDetails,
+        phone: order.phone,
+        subtotal: n(order.subtotal),
+        deliveryFee: n(order.deliveryFee),
+        grandTotal: n(order.grandTotal),
+        paymentMethod: order.paymentMethod,
+        relatedOrderId: order.relatedOrderId,
+        createdAt: order.createdAt,
+        canBuyAfterTrial,
+        items: order.items.map((item) => ({
+            id: item.id,
+            productId: item.productId,
+            packageGameId: item.packageGameId,
+            slug: item.product.slug,
+            productType: item.product.productType,
+            title: item.snapshotTitle,
+            type: order.orderType,
+            unitPrice: n(item.unitPriceSnapshot),
+            cover: cover(item.product.images),
         })),
     };
 }
-export function toAdminView(o) {
+export function toAdminView(order) {
     return {
-        ...toOrderView(o),
-        customer: { id: o.user.id, name: `${o.user.firstName} ${o.user.lastName}`, phone: o.user.phone },
-        relatedOrderNumber: o.relatedOrder ? orderNumber(o.relatedOrder.seq) : null,
-        allowedNext: allowedNext(o),
+        ...toOrderView(order),
+        customer: {
+            id: order.user.id,
+            name: `${order.user.firstName} ${order.user.lastName}`,
+            phone: order.user.phone,
+        },
+        relatedOrderNumber: order.relatedOrder
+            ? orderNumber(order.relatedOrder.seq)
+            : null,
+        allowedNext: allowedNext(order),
     };
 }
 //# sourceMappingURL=orders.mapper.js.map

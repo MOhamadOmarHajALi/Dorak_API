@@ -8,6 +8,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { DUPLICATE_WINDOW_MS, MAX_DAYS_AHEAD, STATUS_LABEL, allowedNextEvent } from './events.constants.js';
 import { CreateEventRequestDto, ListEventRequestsQuery, UpdateEventRequestDto } from './dto/events.dto.js';
 import { normalizeSyrianPhone } from '../common/utils/phone.util.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 
 const NOT_FOUND = { code: 'event_request_not_found', message: 'الطلب غير موجود' };
 
@@ -45,7 +46,8 @@ function parseFutureDate(ymd: string): Date {
 
 @Injectable()
 export class EventsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService,
+  private readonly  notifications:NotificationsService) {}
 
   // ================================================================ عام
   async create(dto: CreateEventRequestDto) {
@@ -71,13 +73,35 @@ export class EventsService {
     });
     if (dup) return dup;
 
-    return this.prisma.eventRequest.create({
-      data: {
-        name: dto.name, organization, governorate: dto.governorate, requestType: dto.requestType,
-        estimatedPeople: dto.estimatedPeople, requestedDate, details: dto.details, phone,
-      },
-      select: { id: true, status: true },
-    });
+
+const created = await this.prisma.eventRequest.create({
+  data: {
+    name: dto.name,
+    organization,
+    governorate: dto.governorate,
+    requestType: dto.requestType,
+    estimatedPeople: dto.estimatedPeople,
+    requestedDate,
+    details: dto.details,
+    phone,
+  },
+  select: {
+    id: true,
+    status: true,
+  },
+});
+
+void this.notifications.notifyAdmins({
+  type: 'ORDER_CREATED',
+  title: 'طلب فعالية جديد',
+  body: `${dto.name} — ${GOVERNORATES[dto.governorate].nameAr}`,
+  data: {
+    eventRequestId: created.id,
+  },
+});
+
+return created;
+
   }
 
   // ================================================================ أدمن

@@ -1,23 +1,44 @@
 export function evaluateCart(items, products) {
-    const byId = new Map(products.map((p) => [p.id, p]));
-    const seen = new Set();
     const lines = [];
     const issues = [];
-    for (const it of items) {
-        if (seen.has(it.productId)) {
-            issues.push({ productId: it.productId, code: 'duplicate_product' });
+    for (const item of items) {
+        const product = products.find(p => p.id === item.productId);
+        if (!product) {
+            issues.push({
+                productId: item.productId,
+                code: 'not_found',
+            });
             continue;
         }
-        seen.add(it.productId);
-        const p = byId.get(it.productId);
-        if (!p)
-            issues.push({ productId: it.productId, code: 'not_found' });
-        else if (!p.isActive)
-            issues.push({ productId: p.id, code: 'inactive' });
-        else if (p.productType === 'package' && it.type === 'buy')
-            issues.push({ productId: p.id, code: 'package_buy_not_allowed' });
-        else
-            lines.push({ product: p, type: it.type, unitPrice: it.type === 'rent' ? p.rentalPrice : p.purchasePrice });
+        if (lines.some(line => line.product.id === product.id)) {
+            issues.push({
+                productId: product.id,
+                code: 'duplicate_product',
+            });
+            continue;
+        }
+        if (!product.isActive) {
+            issues.push({
+                productId: product.id,
+                code: 'inactive',
+            });
+            continue;
+        }
+        if (product.productType === 'package' && item.type === 'buy') {
+            issues.push({
+                productId: product.id,
+                code: 'package_buy_not_allowed',
+            });
+            continue;
+        }
+        const price = item.type === 'rent'
+            ? product.rentalPrice
+            : product.purchasePrice;
+        lines.push({
+            product,
+            type: item.type,
+            unitPrice: price,
+        });
     }
     return { lines, issues };
 }

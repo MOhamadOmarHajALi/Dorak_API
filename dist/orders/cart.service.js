@@ -18,29 +18,58 @@ let CartService = class CartService {
         this.prisma = prisma;
     }
     async quote(dto) {
-        const products = await this.prisma.product.findMany({ where: { id: { in: dto.items.map((i) => i.productId) } } });
+        const productIds = dto.items.map(item => item.productId);
+        const products = await this.prisma.product.findMany({
+            where: {
+                id: { in: productIds }
+            }
+        });
         const { lines, issues } = evaluateCart(dto.items, products);
-        for (const l of lines) {
-            if (l.product.availableQuantity <= 0)
-                issues.push({ productId: l.product.id, code: 'out_of_stock' });
+        for (const line of lines) {
+            if (line.product.availableQuantity <= 0) {
+                issues.push({
+                    productId: line.product.id,
+                    code: 'out_of_stock'
+                });
+            }
         }
-        const bad = new Set(issues.map((i) => i.productId));
-        const valid = lines.filter((l) => !bad.has(l.product.id));
-        const sum = (type) => valid.filter((l) => l.type === type).reduce((s, l) => s.add(l.unitPrice), new Prisma.Decimal(0)).toNumber();
-        const rentSubtotal = sum('rent');
-        const buySubtotal = sum('buy');
+        const badIds = new Set(issues.map(issue => issue.productId));
+        const validItems = lines.filter(line => !badIds.has(line.product.id));
+        const rentSubtotal = validItems
+            .filter(item => item.type === 'rent')
+            .reduce((total, item) => total.add(item.unitPrice), new Prisma.Decimal(0))
+            .toNumber();
+        const buySubtotal = validItems
+            .filter(item => item.type === 'buy')
+            .reduce((total, item) => total.add(item.unitPrice), new Prisma.Decimal(0))
+            .toNumber();
         const subtotal = rentSubtotal + buySubtotal;
-        const deliveryFee = dto.governorate && valid.length ? GOVERNORATES[dto.governorate].deliveryFee : null;
+        let deliveryFee = null;
+        if (dto.governorate && validItems.length > 0) {
+            deliveryFee = GOVERNORATES[dto.governorate].deliveryFee;
+        }
+        const items = validItems.map(line => ({
+            productId: line.product.id,
+            slug: line.product.slug,
+            title: line.product.name,
+            productType: line.product.productType,
+            type: line.type,
+            unitPrice: line.unitPrice.toNumber(),
+            cover: Array.isArray(line.product.images)
+                ? (line.product.images[0] ?? null)
+                : null
+        }));
         return {
-            items: valid.map((l) => ({
-                productId: l.product.id, slug: l.product.slug, title: l.product.name, productType: l.product.productType,
-                type: l.type, unitPrice: l.unitPrice.toNumber(),
-                cover: Array.isArray(l.product.images) ? (l.product.images[0] ?? null) : null,
-            })),
+            items,
             issues,
-            rentSubtotal, buySubtotal, subtotal, deliveryFee,
-            grandTotal: deliveryFee === null ? null : subtotal + deliveryFee,
-            canCheckout: issues.length === 0 && valid.length > 0,
+            rentSubtotal,
+            buySubtotal,
+            subtotal,
+            deliveryFee,
+            grandTotal: deliveryFee === null
+                ? null
+                : subtotal + deliveryFee,
+            canCheckout: issues.length === 0 && validItems.length > 0
         };
     }
 };

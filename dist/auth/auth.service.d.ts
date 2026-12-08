@@ -3,7 +3,7 @@ import type { Role, User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SessionService } from './session.service.js';
 import { RegisterDto } from './dto/auth.dto.js';
-export declare const toPublicUser: (u: User) => {
+export declare const toPublicUser: (user: User) => {
     id: string;
     firstName: string;
     lastName: string;

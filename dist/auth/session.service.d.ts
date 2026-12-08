@@ -19,16 +19,13 @@ export declare class SessionService {
     private readonly idleMs;
     private readonly absoluteMs;
     constructor(prisma: PrismaService, jwt: JwtService, config: ConfigService);
-    private unauth;
-    private newRefresh;
-    private sign;
     create(userId: string, meta: ClientMeta): Promise<TokenPair>;
     validate(sid: string, sub: string): Promise<{
         sessionId: string;
         userId: string;
         role: import("../generated/prisma/enums.js").Role;
     } | null>;
-    refresh(raw: string, meta: ClientMeta): Promise<TokenPair>;
+    refresh(rawToken: string, meta: ClientMeta): Promise<TokenPair>;
     revoke(sessionId: string, reason: RevokeReason): Promise<void>;
     revokeOwned(userId: string, sessionId: string, reason: RevokeReason): Promise<void>;
     revokeAll(userId: string, reason: RevokeReason, exceptSessionId?: string): Promise<void>;
@@ -40,4 +37,6 @@ export declare class SessionService {
         userAgent: string | null;
         ip: string | null;
     }[]>;
+    private hashToken;
+    private buildTokenPair;
 }

@@ -62,11 +62,11 @@ type OrderRow = Prisma.OrderGetPayload<{
 type AdminRow = Prisma.OrderGetPayload<{
     include: typeof ADMIN_INCLUDE;
 }>;
-export declare const kindOf: (o: {
+export declare const kindOf: (order: {
     orderType: string;
     orderSource: string;
 }) => string;
-export declare function toOrderView(o: OrderRow): {
+export declare function toOrderView(order: OrderRow): {
     id: string;
     orderNumber: string;
     kind: string;
@@ -95,7 +95,7 @@ export declare function toOrderView(o: OrderRow): {
         cover: string | null;
     }[];
 };
-export declare function toAdminView(o: AdminRow): {
+export declare function toAdminView(order: AdminRow): {
     customer: {
         id: string;
         name: string;

@@ -34,6 +34,7 @@ model User {
   deletedAt    DateTime?   @db.Timestamptz
  orders Order[]
   sessions     Session[]
+  notifications Notification[]
 }
 
 model Session {
@@ -210,4 +211,25 @@ model EventRequest {
   updatedAt       DateTime    @updatedAt @db.Timestamptz
 
   @@index([status, createdAt(sort: Desc)])
+}
+enum NotificationType {
+  ORDER_CREATED
+  ORDER_STATUS_CHANGED
+  PAYMENT_SUCCEEDED
+  PAYMENT_FAILED
+}
+
+model Notification {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  type      NotificationType
+  title     String   @db.VarChar(220)
+  body      String   @db.Text
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
 }

@@ -12,6 +12,7 @@ import { StatsModule } from './stats/stats.module.js';
 import { UsersModule } from './users/users.module.js';
 import { EventsModule } from './events/events.module.js';
 import { AdminAreaGuard } from './auth/admin-area.guard.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { AdminAreaGuard } from './auth/admin-area.guard.js';
     StatsModule,
     UsersModule,
     EventsModule,
+    NotificationsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard },{ provide: APP_GUARD, useClass: AdminAreaGuard },],
 })

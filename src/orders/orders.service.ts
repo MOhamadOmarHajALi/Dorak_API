@@ -13,7 +13,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import type { OrderStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { evaluateCart } from './cart.rules.js';
-
+import { orderStatusNotice } from '../notifications/order-notices.js';
 import {
   ACTIVE_STATUSES,
   MAX_ACTIVE_ORDERS,
@@ -37,6 +37,8 @@ import {
   toOrderView,
   TRIAL_PURCHASE_STATUSES,
 } from './orders.mapper.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
+import { info } from 'console';
 
 // رسائل وأدوات مساعدة
 const NOT_FOUND = {
@@ -85,7 +87,7 @@ const BLOCK_MESSAGES = {
 
 @Injectable()
 export class OrdersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly notifications: NotificationsService,) { }
 
   // ==========================================
   // 1. العميل: إنشاء طلب
@@ -238,6 +240,25 @@ export class OrdersService {
 
       return createdOrders;
     });
+    const numbers = orders.map((o) => orderNumber(o.seq));
+
+    for (const o of orders) {
+      void this.notifications.notifyUser(userId, {
+        type: 'ORDER_CREATED',
+        title: 'تم استلام طلبك',
+        body: `طلبك ${orderNumber(o.seq)} قيد المراجعة، سنتواصل معك قريباً`,
+        data: { orderId: o.id },
+      });
+    }
+
+    void this.notifications.notifyAdmins({
+      type: 'ORDER_CREATED',
+      title: 'طلب جديد',
+      body: `${numbers.join('، ')} من ${user.firstName} ${user.lastName}`,
+      data: { orderIds: orders.map((o) => o.id) },
+    });
+
+    return { orders: orders.map(toOrderView) };
 
     return {
       orders: orders.map(toOrderView),
@@ -532,7 +553,12 @@ export class OrdersService {
         include: ORDER_INCLUDE,
       });
     });
-
+    void this.notifications.notifyAdmins({
+      type: 'ORDER_CREATED',
+      title: 'طلب شراء بعد التجربة',
+      body: `طلب جديد ${orderNumber(created.seq)}`,
+      data: { orderId: created.id },
+    });
     return toOrderView(created);
   }
 
@@ -657,91 +683,101 @@ export class OrdersService {
   // 9. الأدمن: تغيير حالة الطلب
   // ==========================================
 
-  async updateStatus(id: string, next: OrderStatus) {
 
-    await this.prisma.$transaction(async (tx) => {
-
-      // جلب الطلب
-      const order = await tx.order.findUnique({
-        where: { id },
-        include: {
-          items: {
-            select: { productId: true },
-          },
+async updateStatus(id: string, next: OrderStatus) {
+  const orderInfo = await this.prisma.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({
+      where: { id },
+      include: {
+        items: {
+          select: { productId: true },
         },
-      });
-
-      if (!order) {
-        throw new NotFoundException(NOT_FOUND);
-      }
-
-      // التحقق من الحالة الجديدة
-      const allowed = allowedNext(order);
-
-      if (!allowed.includes(next)) {
-        throw new ConflictException({
-          code: 'invalid_transition',
-          message: 'انتقال حالة غير مسموح',
-          details: {
-            from: order.status,
-            to: next,
-            allowed,
-          },
-        });
-      }
-
-      // تحديث الحالة بشرط ألا تكون قد تغيرت بالتزامن
-      const result = await tx.order.updateMany({
-        where: {
-          id,
-          status: order.status,
-        },
-        data: {
-          status: next,
-        },
-      });
-
-      if (result.count === 0) {
-        throw new ConflictException({
-          code: 'status_changed',
-          message: 'تغيّرت حالة الطلب، أعد المحاولة',
-        });
-      }
-
-      // هل الطلب من الكتالوج؟
-      const fromCatalog = order.orderSource === 'catalog_cart';
-
-      // هل يجب إعادة الكمية للمخزون؟
-      const restore =
-        next === 'Returned_Completed' ||
-        (next === 'Cancelled' && fromCatalog);
-
-      if (restore) {
-
-        for (const item of order.items) {
-          await tx.product.update({
-            where: { id: item.productId },
-            data: {
-              availableQuantity: { increment: 1 },
-            },
-          });
-        }
-      }
-
-      // عند اكتمال الشراء ننقص الكمية الإجمالية
-      if (next === 'Purchased_Completed' && fromCatalog) {
-
-        for (const item of order.items) {
-          await tx.product.update({
-            where: { id: item.productId },
-            data: {
-              totalQuantity: { decrement: 1 },
-            },
-          });
-        }
-      }
+      },
     });
 
-    return this.findAdmin(id);
+    if (!order) {
+      throw new NotFoundException(NOT_FOUND);
+    }
+
+    const allowed = allowedNext(order);
+
+    if (!allowed.includes(next)) {
+      throw new ConflictException({
+        code: 'invalid_transition',
+        message: 'انتقال حالة غير مسموح',
+        details: {
+          from: order.status,
+          to: next,
+          allowed,
+        },
+      });
+    }
+
+    const result = await tx.order.updateMany({
+      where: {
+        id,
+        status: order.status,
+      },
+      data: {
+        status: next,
+      },
+    });
+
+    if (result.count === 0) {
+      throw new ConflictException({
+        code: 'status_changed',
+        message: 'تغيّرت حالة الطلب، أعد المحاولة',
+      });
+    }
+
+    const fromCatalog = order.orderSource === 'catalog_cart';
+
+    const restore =
+      next === 'Returned_Completed' ||
+      (next === 'Cancelled' && fromCatalog);
+
+    if (restore) {
+      for (const item of order.items) {
+        await tx.product.update({
+          where: { id: item.productId },
+          data: {
+            availableQuantity: { increment: 1 },
+          },
+        });
+      }
+    }
+
+    if (next === 'Purchased_Completed' && fromCatalog) {
+      for (const item of order.items) {
+        await tx.product.update({
+          where: { id: item.productId },
+          data: {
+            totalQuantity: { decrement: 1 },
+          },
+        });
+      }
+    }
+
+    return {
+      userId: order.userId,
+      seq: order.seq,
+    };
+  });
+
+  const notice = orderStatusNotice(
+    next,
+    orderNumber(orderInfo.seq),
+  );
+
+  if (notice) {
+    void this.notifications.notifyUser(orderInfo.userId, {
+      type: 'ORDER_STATUS_CHANGED',
+      ...notice,
+      data: { orderId: id, status: next },
+    });
   }
+
+  return this.findAdmin(id);
+}
+
 }

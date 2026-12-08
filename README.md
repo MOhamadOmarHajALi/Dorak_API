@@ -286,6 +286,8 @@ The production API has been configured at:
 
 Set production environment variables in the hosting provider, run database migrations as part of deployment, and ensure the frontend origin is included in `CORS_ORIGINS`.
 
+
+
 ## Author
 
 **Mohammad Omar Haj Ali**

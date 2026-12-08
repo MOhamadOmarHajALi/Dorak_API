@@ -109,9 +109,6 @@ export declare class AdminProductsController {
     private readonly products;
     constructor(products: ProductsService);
     list(q: ListAdminProductsQuery): Promise<import("../common/utils/paginate.js").Paginated<{
-        totalQuantity: number;
-        availableQuantity: number;
-        isActive: boolean;
         id: string;
         slug: string;
         name: string;
@@ -132,9 +129,30 @@ export declare class AdminProductsController {
             slot: number;
             name: string;
         }[];
+        totalQuantity: number;
+        availableQuantity: number;
+        isActive: boolean;
     }>>;
     one(id: string): Promise<{
+        id: string;
+        slug: string;
+        name: string;
+        productType: import("../generated/prisma/enums.js").ProductType;
+        category: {
+            name: string;
+            slug: string;
+        };
         categoryId: string;
+        description: string;
+        images: string[];
+        rentalPrice: number;
+        purchasePrice: number;
+        ageMin: number;
+        playersMin: number;
+        playersMax: number;
+        playTime: number;
+        available: boolean;
+        rulesVideoUrl: string | null;
         guideText: string | null;
         componentsChecklist: import("@prisma/client/runtime/client").JsonValue;
         totalQuantity: number;
@@ -153,27 +171,27 @@ export declare class AdminProductsController {
             componentsChecklist: import("@prisma/client/runtime/client").JsonValue;
             singlePurchasePrice: number;
         }[];
-        id: string;
-        slug: string;
-        name: string;
-        productType: import("../generated/prisma/enums.js").ProductType;
-        category: {
-            name: string;
-            slug: string;
-        };
-        description: string;
-        images: string[];
-        rentalPrice: number;
-        purchasePrice: number;
-        ageMin: number;
-        playersMin: number;
-        playersMax: number;
-        playTime: number;
-        available: boolean;
-        rulesVideoUrl: string | null;
     }>;
     create(dto: CreateProductDto): Promise<{
+        id: string;
+        slug: string;
+        name: string;
+        productType: import("../generated/prisma/enums.js").ProductType;
+        category: {
+            name: string;
+            slug: string;
+        };
         categoryId: string;
+        description: string;
+        images: string[];
+        rentalPrice: number;
+        purchasePrice: number;
+        ageMin: number;
+        playersMin: number;
+        playersMax: number;
+        playTime: number;
+        available: boolean;
+        rulesVideoUrl: string | null;
         guideText: string | null;
         componentsChecklist: import("@prisma/client/runtime/client").JsonValue;
         totalQuantity: number;
@@ -192,27 +210,27 @@ export declare class AdminProductsController {
             componentsChecklist: import("@prisma/client/runtime/client").JsonValue;
             singlePurchasePrice: number;
         }[];
-        id: string;
-        slug: string;
-        name: string;
-        productType: import("../generated/prisma/enums.js").ProductType;
-        category: {
-            name: string;
-            slug: string;
-        };
-        description: string;
-        images: string[];
-        rentalPrice: number;
-        purchasePrice: number;
-        ageMin: number;
-        playersMin: number;
-        playersMax: number;
-        playTime: number;
-        available: boolean;
-        rulesVideoUrl: string | null;
     }>;
     update(id: string, dto: UpdateProductDto): Promise<{
+        id: string;
+        slug: string;
+        name: string;
+        productType: import("../generated/prisma/enums.js").ProductType;
+        category: {
+            name: string;
+            slug: string;
+        };
         categoryId: string;
+        description: string;
+        images: string[];
+        rentalPrice: number;
+        purchasePrice: number;
+        ageMin: number;
+        playersMin: number;
+        playersMax: number;
+        playTime: number;
+        available: boolean;
+        rulesVideoUrl: string | null;
         guideText: string | null;
         componentsChecklist: import("@prisma/client/runtime/client").JsonValue;
         totalQuantity: number;
@@ -231,24 +249,6 @@ export declare class AdminProductsController {
             componentsChecklist: import("@prisma/client/runtime/client").JsonValue;
             singlePurchasePrice: number;
         }[];
-        id: string;
-        slug: string;
-        name: string;
-        productType: import("../generated/prisma/enums.js").ProductType;
-        category: {
-            name: string;
-            slug: string;
-        };
-        description: string;
-        images: string[];
-        rentalPrice: number;
-        purchasePrice: number;
-        ageMin: number;
-        playersMin: number;
-        playersMax: number;
-        playTime: number;
-        available: boolean;
-        rulesVideoUrl: string | null;
     }>;
     remove(id: string): Promise<void>;
 }

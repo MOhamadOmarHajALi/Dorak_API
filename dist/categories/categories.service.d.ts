@@ -38,6 +38,4 @@ export declare class CategoriesService {
         slug: string;
     }>;
     remove(id: string): Promise<void>;
-    private assertFree;
-    private uniqueSlug;
 }
