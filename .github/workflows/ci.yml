@@ -1,4 +1,4 @@
-  e2e:
+e2e:
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -14,13 +14,13 @@
           --health-retries 10
     env:
       DATABASE_URL: postgresql://user:pass@localhost:5432/dorak_test
-      JWT_ACCESS_SECRET=
-      ACCESS_TTL_SECONDS=
-      SESSION_IDLE_DAYS=
-      SESSION_ABSOLUTE_DAYS=
-      ADMIN_EMAIL=
-      ADMIN_PASSWORD=
-      ADMIN_PHONE=
+      JWT_ACCESS_SECRET: "test_jwt_secret_key"
+      ACCESS_TTL_SECONDS: "900"
+      SESSION_IDLE_DAYS: "7"
+      SESSION_ABSOLUTE_DAYS: "30"
+      ADMIN_EMAIL: "admin@test.com"
+      ADMIN_PASSWORD: "AdminPassword123!"
+      ADMIN_PHONE: "+1234567890"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
