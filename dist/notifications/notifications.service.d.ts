@@ -35,4 +35,14 @@ export declare class NotificationsService {
     markAllRead(userId: string): Promise<{
         updated: number;
     }>;
+    findOne(userId: string, id: string): Promise<{
+        id: string;
+        createdAt: Date;
+        data: import("@prisma/client/runtime/client").JsonValue | null;
+        userId: string;
+        type: NotificationType;
+        title: string;
+        body: string;
+        readAt: Date | null;
+    }>;
 }

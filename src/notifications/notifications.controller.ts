@@ -9,7 +9,7 @@ import { NotificationsService } from './notifications.service.js';
 @Controller('notifications')
 @UseGuards(jwtAuthGuard.JwtAuthGuard)
 export class NotificationsController {
-  constructor(private readonly notifications: NotificationsService) {}
+  constructor(private readonly notifications: NotificationsService) { }
 
   @Get()
   list(@CurrentUser() u: jwtAuthGuard.AuthUser, @Query() q: ListNotificationsQuery) {
@@ -29,5 +29,9 @@ export class NotificationsController {
   @Patch(':id/read')
   read(@CurrentUser() u: jwtAuthGuard.AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.notifications.markRead(u.id, id);
+  }
+  @Get(':id')
+  findOne(@CurrentUser() u: jwtAuthGuard.AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.notifications.findOne(u.id, id);
   }
 }

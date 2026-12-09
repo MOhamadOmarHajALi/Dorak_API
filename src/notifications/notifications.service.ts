@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { paginated, toSkipTake } from '../common/utils/paginate.js';
 import { Prisma } from '../generated/prisma/client.js';
 import type { NotificationType } from '../generated/prisma/client.js';
@@ -80,4 +80,11 @@ export class NotificationsService {
     });
     return { updated: r.count };
   }
+  async findOne(userId: string, id: string) {
+  const n = await this.prisma.notification.findFirst({ where: { id, userId } });
+  if (!n) {
+    throw new NotFoundException({ code: 'notification_not_found', message: 'الإشعار غير موجود' });
+  }
+  return n;
+}
 }

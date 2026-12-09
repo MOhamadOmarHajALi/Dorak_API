@@ -23,4 +23,14 @@ export declare class NotificationsController {
     read(u: jwtAuthGuard.AuthUser, id: string): Promise<{
         updated: number;
     }>;
+    findOne(u: jwtAuthGuard.AuthUser, id: string): Promise<{
+        id: string;
+        createdAt: Date;
+        data: import("@prisma/client/runtime/client").JsonValue | null;
+        userId: string;
+        type: import("../generated/prisma/enums.js").NotificationType;
+        title: string;
+        body: string;
+        readAt: Date | null;
+    }>;
 }

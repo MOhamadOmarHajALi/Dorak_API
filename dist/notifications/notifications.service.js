@@ -8,7 +8,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 var NotificationsService_1;
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { paginated, toSkipTake } from '../common/utils/paginate.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { NotificationsGateway } from './notifications.getway.js';
@@ -74,6 +74,13 @@ let NotificationsService = NotificationsService_1 = class NotificationsService {
             data: { readAt: new Date() },
         });
         return { updated: r.count };
+    }
+    async findOne(userId, id) {
+        const n = await this.prisma.notification.findFirst({ where: { id, userId } });
+        if (!n) {
+            throw new NotFoundException({ code: 'notification_not_found', message: 'الإشعار غير موجود' });
+        }
+        return n;
     }
 };
 NotificationsService = NotificationsService_1 = __decorate([

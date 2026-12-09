@@ -34,6 +34,9 @@ let NotificationsController = class NotificationsController {
     read(u, id) {
         return this.notifications.markRead(u.id, id);
     }
+    findOne(u, id) {
+        return this.notifications.findOne(u.id, id);
+    }
 };
 __decorate([
     Get(),
@@ -69,6 +72,15 @@ __decorate([
     __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", void 0)
 ], NotificationsController.prototype, "read", null);
+__decorate([
+    Get(':id'),
+    openapi.ApiResponse({ status: 200 }),
+    __param(0, CurrentUser()),
+    __param(1, Param('id', ParseUUIDPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:returntype", void 0)
+], NotificationsController.prototype, "findOne", null);
 NotificationsController = __decorate([
     ApiBearerAuth(),
     Controller('notifications'),
