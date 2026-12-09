@@ -4,6 +4,8 @@ import type { OrderType, Product } from '../generated/prisma/client.js';
 
 // شكل المنتج المقبول في السلة
 export interface CartLine {
+  lineTotal: any;
+  weeks:number;
   product: Product;
   type: OrderType;
   unitPrice: Prisma.Decimal;
@@ -22,7 +24,7 @@ export interface CartIssue {
 
 // فحص السلة
 export function evaluateCart(
-  items: { productId: string; type: OrderType }[],
+  items: { productId: string; type: OrderType; rentalWeeks?: number}[],
   products: Product[],
 ) {
   const lines: CartLine[] = [];
@@ -77,10 +79,14 @@ export function evaluateCart(
       : product.purchasePrice;
 
     // إضافة المنتج للسلة
+    const weeks = item.type === 'rent' ? (item.rentalWeeks ?? 1) : 1;
+
     lines.push({
       product,
       type: item.type,
       unitPrice: price,
+      weeks,
+      lineTotal: price.mul(weeks),
     });
   }
 

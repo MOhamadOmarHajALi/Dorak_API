@@ -47,7 +47,7 @@ export class CartService {
     const rentSubtotal = validItems
       .filter(item => item.type === 'rent')
       .reduce(
-        (total, item) => total.add(item.unitPrice),
+        (total, item) => total.add(item.lineTotal),
         new Prisma.Decimal(0)
       )
       .toNumber();
@@ -71,7 +71,7 @@ export class CartService {
       deliveryFee = GOVERNORATES[dto.governorate].deliveryFee;
     }
 
-    // 9. تجهيز المنتجات للواجهة الأمامية
+       // 9. تجهيز المنتجات للواجهة الأمامية
     const items = validItems.map(line => ({
       productId: line.product.id,
       slug: line.product.slug,
@@ -79,9 +79,11 @@ export class CartService {
       productType: line.product.productType,
       type: line.type,
       unitPrice: line.unitPrice.toNumber(),
+      rentalWeeks: line.weeks,
+      lineTotal: line.lineTotal.toNumber(),
       cover: Array.isArray(line.product.images)
-  ? (line.product.images[0] ?? null)
-  : null
+        ? (line.product.images[0] ?? null)
+        : null,
     }));
 
     // 10. إرجاع النتيجة

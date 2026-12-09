@@ -1,10 +1,11 @@
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize, ArrayMinSize, Equals, IsArray, IsBoolean, IsDateString, IsEnum, IsIn,
-  IsOptional, IsString, IsUUID, MaxLength, MinLength, ValidateIf, ValidateNested,
+  IsInt,
+  IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested,
 } from 'class-validator';
 import { Governorate, OrderStatus, OrderType, PaymentMethod } from '../../generated/prisma/client.js';
-import { MAX_CART_ITEMS } from '../orders.constants.js';
+import { MAX_CART_ITEMS, MAX_RENTAL_WEEKS } from '../orders.constants.js';
 import { PaginationDto } from '../../common/dto/pagination.dto.js';
 
 const trim = () => Transform(({ value }) => (typeof value === 'string' ? value.trim() : value));
@@ -12,6 +13,10 @@ const trim = () => Transform(({ value }) => (typeof value === 'string' ? value.t
 export class CartItemDto {
   @IsUUID('4') productId: string;
   @IsEnum(OrderType) type: OrderType;
+
+  // عدد أسابيع الإيجار (للإيجار فقط، الافتراضي 1)
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(MAX_RENTAL_WEEKS)
+  rentalWeeks?: number;
 }
 
 export class QuoteDto {
