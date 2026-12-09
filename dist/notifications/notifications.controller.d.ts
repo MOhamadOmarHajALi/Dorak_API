@@ -7,11 +7,11 @@ export declare class NotificationsController {
     list(u: jwtAuthGuard.AuthUser, q: ListNotificationsQuery): Promise<import("../common/utils/paginate.js").Paginated<{
         id: string;
         createdAt: Date;
+        data: import("@prisma/client/runtime/client").JsonValue | null;
         userId: string;
         type: import("../generated/prisma/enums.js").NotificationType;
         title: string;
         body: string;
-        data: import("@prisma/client/runtime/client").JsonValue | null;
         readAt: Date | null;
     }>>;
     unreadCount(u: jwtAuthGuard.AuthUser): Promise<{

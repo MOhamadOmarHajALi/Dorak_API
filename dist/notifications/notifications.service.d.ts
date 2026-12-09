@@ -19,11 +19,11 @@ export declare class NotificationsService {
     list(userId: string, q: ListNotificationsQuery): Promise<import("../common/utils/paginate.js").Paginated<{
         id: string;
         createdAt: Date;
+        data: import("@prisma/client/runtime/client").JsonValue | null;
         userId: string;
         type: NotificationType;
         title: string;
         body: string;
-        data: import("@prisma/client/runtime/client").JsonValue | null;
         readAt: Date | null;
     }>>;
     unreadCount(userId: string): Promise<{
