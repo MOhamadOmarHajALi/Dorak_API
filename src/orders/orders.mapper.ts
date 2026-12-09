@@ -24,6 +24,7 @@ export const ORDER_INCLUDE = {
       packageGameId: true,
       snapshotTitle: true,
       unitPriceSnapshot: true,
+      rentalWeeks: true,
 
       product: {
         select: {
@@ -127,7 +128,7 @@ export function toOrderView(order: OrderRow) {
 
     canBuyAfterTrial,
 
-    items: order.items.map((item) => ({
+      items: order.items.map((item) => ({
       id: item.id,
       productId: item.productId,
       packageGameId: item.packageGameId,
@@ -139,6 +140,8 @@ export function toOrderView(order: OrderRow) {
       type: order.orderType,
 
       unitPrice: n(item.unitPriceSnapshot),
+      rentalWeeks: item.rentalWeeks,
+      lineTotal: Math.round(n(item.unitPriceSnapshot) * item.rentalWeeks * 100) / 100,
       cover: cover(item.product.images),
     })),
   };

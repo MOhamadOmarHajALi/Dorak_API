@@ -172,7 +172,7 @@ model OrderItem {
   packageGameId     String?  @db.Uuid                 // يُملأ عند شراء لعبة صغيرة بعد التجربة (المرحلة 4)
   snapshotTitle     String   @db.VarChar(220)
   unitPriceSnapshot Decimal  @db.Decimal(10, 2)
-
+  rentalWeeks       Int      @default(1) @db.SmallInt
   order       Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
   product     Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
   packageGame PackageGame? @relation(fields: [packageGameId], references: [id], onDelete: Restrict)

@@ -203,7 +203,7 @@ export class OrdersService {
 
         // حساب مجموع المنتجات
         const subtotal = group.reduce(
-          (total, line) => total.add(line.unitPrice),
+          (total, line) => total.add(line.lineTotal),
           zero,
         );
 
@@ -235,6 +235,7 @@ export class OrdersService {
                 productId: line.product.id,
                 snapshotTitle: line.product.name,
                 unitPriceSnapshot: line.unitPrice,
+                rentalWeeks: line.weeks,
               })),
             },
           },
