@@ -7,6 +7,7 @@ export function parseOrderNumber(text) {
     const seq = m ? Number(m[1]) - ORDER_NUMBER_BASE : 0;
     return seq > 0 ? seq : null;
 }
+export const MAX_RENTAL_WEEKS = 4;
 export const ACTIVE_STATUSES = [
     'Awaiting_Payment', 'Pending_Contact', 'Confirmed', 'Out_for_Delivery', 'Rental_Active',
 ];

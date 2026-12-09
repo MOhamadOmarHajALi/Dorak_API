@@ -34,10 +34,13 @@ export function evaluateCart(items, products) {
         const price = item.type === 'rent'
             ? product.rentalPrice
             : product.purchasePrice;
+        const weeks = item.type === 'rent' ? (item.rentalWeeks ?? 1) : 1;
         lines.push({
             product,
             type: item.type,
             unitPrice: price,
+            weeks,
+            lineTotal: price.mul(weeks),
         });
     }
     return { lines, issues };

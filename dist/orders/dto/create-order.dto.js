@@ -9,16 +9,17 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 import * as openapi from "@nestjs/swagger";
 import { Transform, Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, Equals, IsArray, IsBoolean, IsDateString, IsEnum, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength, ValidateIf, ValidateNested, } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, Equals, IsArray, IsBoolean, IsDateString, IsEnum, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength, ValidateIf, ValidateNested, } from 'class-validator';
 import { Governorate, OrderStatus, OrderType, PaymentMethod } from '../../generated/prisma/client.js';
-import { MAX_CART_ITEMS } from '../orders.constants.js';
+import { MAX_CART_ITEMS, MAX_RENTAL_WEEKS } from '../orders.constants.js';
 import { PaginationDto } from '../../common/dto/pagination.dto.js';
 const trim = () => Transform(({ value }) => (typeof value === 'string' ? value.trim() : value));
 export class CartItemDto {
     productId;
     type;
+    rentalWeeks;
     static _OPENAPI_METADATA_FACTORY() {
-        return { productId: { required: true, type: () => String, format: "uuid" }, type: { required: true, enum: ["rent", "buy"] } };
+        return { productId: { required: true, type: () => String, format: "uuid" }, type: { required: true, enum: ["rent", "buy"] }, rentalWeeks: { required: false, type: () => Number, minimum: 1, maximum: MAX_RENTAL_WEEKS } };
     }
 }
 __decorate([
@@ -29,6 +30,14 @@ __decorate([
     IsEnum(OrderType),
     __metadata("design:type", String)
 ], CartItemDto.prototype, "type", void 0);
+__decorate([
+    IsOptional(),
+    Type(() => Number),
+    IsInt(),
+    Min(1),
+    Max(MAX_RENTAL_WEEKS),
+    __metadata("design:type", Number)
+], CartItemDto.prototype, "rentalWeeks", void 0);
 export class QuoteDto {
     items;
     governorate;

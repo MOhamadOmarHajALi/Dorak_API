@@ -10,9 +10,11 @@ export type AggregateOrderItem = {
 };
 export type OrderItemAvgAggregateOutputType = {
     unitPriceSnapshot: runtime.Decimal | null;
+    rentalWeeks: number | null;
 };
 export type OrderItemSumAggregateOutputType = {
     unitPriceSnapshot: runtime.Decimal | null;
+    rentalWeeks: number | null;
 };
 export type OrderItemMinAggregateOutputType = {
     id: string | null;
@@ -21,6 +23,7 @@ export type OrderItemMinAggregateOutputType = {
     packageGameId: string | null;
     snapshotTitle: string | null;
     unitPriceSnapshot: runtime.Decimal | null;
+    rentalWeeks: number | null;
 };
 export type OrderItemMaxAggregateOutputType = {
     id: string | null;
@@ -29,6 +32,7 @@ export type OrderItemMaxAggregateOutputType = {
     packageGameId: string | null;
     snapshotTitle: string | null;
     unitPriceSnapshot: runtime.Decimal | null;
+    rentalWeeks: number | null;
 };
 export type OrderItemCountAggregateOutputType = {
     id: number;
@@ -37,13 +41,16 @@ export type OrderItemCountAggregateOutputType = {
     packageGameId: number;
     snapshotTitle: number;
     unitPriceSnapshot: number;
+    rentalWeeks: number;
     _all: number;
 };
 export type OrderItemAvgAggregateInputType = {
     unitPriceSnapshot?: true;
+    rentalWeeks?: true;
 };
 export type OrderItemSumAggregateInputType = {
     unitPriceSnapshot?: true;
+    rentalWeeks?: true;
 };
 export type OrderItemMinAggregateInputType = {
     id?: true;
@@ -52,6 +59,7 @@ export type OrderItemMinAggregateInputType = {
     packageGameId?: true;
     snapshotTitle?: true;
     unitPriceSnapshot?: true;
+    rentalWeeks?: true;
 };
 export type OrderItemMaxAggregateInputType = {
     id?: true;
@@ -60,6 +68,7 @@ export type OrderItemMaxAggregateInputType = {
     packageGameId?: true;
     snapshotTitle?: true;
     unitPriceSnapshot?: true;
+    rentalWeeks?: true;
 };
 export type OrderItemCountAggregateInputType = {
     id?: true;
@@ -68,6 +77,7 @@ export type OrderItemCountAggregateInputType = {
     packageGameId?: true;
     snapshotTitle?: true;
     unitPriceSnapshot?: true;
+    rentalWeeks?: true;
     _all?: true;
 };
 export type OrderItemAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -105,6 +115,7 @@ export type OrderItemGroupByOutputType = {
     packageGameId: string | null;
     snapshotTitle: string;
     unitPriceSnapshot: runtime.Decimal;
+    rentalWeeks: number;
     _count: OrderItemCountAggregateOutputType | null;
     _avg: OrderItemAvgAggregateOutputType | null;
     _sum: OrderItemSumAggregateOutputType | null;
@@ -124,6 +135,7 @@ export type OrderItemWhereInput = {
     packageGameId?: Prisma.UuidNullableFilter<"OrderItem"> | string | null;
     snapshotTitle?: Prisma.StringFilter<"OrderItem"> | string;
     unitPriceSnapshot?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: Prisma.IntFilter<"OrderItem"> | number;
     order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>;
     product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>;
     packageGame?: Prisma.XOR<Prisma.PackageGameNullableScalarRelationFilter, Prisma.PackageGameWhereInput> | null;
@@ -135,6 +147,7 @@ export type OrderItemOrderByWithRelationInput = {
     packageGameId?: Prisma.SortOrderInput | Prisma.SortOrder;
     snapshotTitle?: Prisma.SortOrder;
     unitPriceSnapshot?: Prisma.SortOrder;
+    rentalWeeks?: Prisma.SortOrder;
     order?: Prisma.OrderOrderByWithRelationInput;
     product?: Prisma.ProductOrderByWithRelationInput;
     packageGame?: Prisma.PackageGameOrderByWithRelationInput;
@@ -149,6 +162,7 @@ export type OrderItemWhereUniqueInput = Prisma.AtLeast<{
     packageGameId?: Prisma.UuidNullableFilter<"OrderItem"> | string | null;
     snapshotTitle?: Prisma.StringFilter<"OrderItem"> | string;
     unitPriceSnapshot?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: Prisma.IntFilter<"OrderItem"> | number;
     order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>;
     product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>;
     packageGame?: Prisma.XOR<Prisma.PackageGameNullableScalarRelationFilter, Prisma.PackageGameWhereInput> | null;
@@ -160,6 +174,7 @@ export type OrderItemOrderByWithAggregationInput = {
     packageGameId?: Prisma.SortOrderInput | Prisma.SortOrder;
     snapshotTitle?: Prisma.SortOrder;
     unitPriceSnapshot?: Prisma.SortOrder;
+    rentalWeeks?: Prisma.SortOrder;
     _count?: Prisma.OrderItemCountOrderByAggregateInput;
     _avg?: Prisma.OrderItemAvgOrderByAggregateInput;
     _max?: Prisma.OrderItemMaxOrderByAggregateInput;
@@ -176,11 +191,13 @@ export type OrderItemScalarWhereWithAggregatesInput = {
     packageGameId?: Prisma.UuidNullableWithAggregatesFilter<"OrderItem"> | string | null;
     snapshotTitle?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string;
     unitPriceSnapshot?: Prisma.DecimalWithAggregatesFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: Prisma.IntWithAggregatesFilter<"OrderItem"> | number;
 };
 export type OrderItemCreateInput = {
     id?: string;
     snapshotTitle: string;
     unitPriceSnapshot: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: number;
     order: Prisma.OrderCreateNestedOneWithoutItemsInput;
     product: Prisma.ProductCreateNestedOneWithoutOrderItemsInput;
     packageGame?: Prisma.PackageGameCreateNestedOneWithoutOrderItemsInput;
@@ -192,11 +209,13 @@ export type OrderItemUncheckedCreateInput = {
     packageGameId?: string | null;
     snapshotTitle: string;
     unitPriceSnapshot: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: number;
 };
 export type OrderItemUpdateInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     snapshotTitle?: Prisma.StringFieldUpdateOperationsInput | string;
     unitPriceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: Prisma.IntFieldUpdateOperationsInput | number;
     order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput;
     product?: Prisma.ProductUpdateOneRequiredWithoutOrderItemsNestedInput;
     packageGame?: Prisma.PackageGameUpdateOneWithoutOrderItemsNestedInput;
@@ -208,6 +227,7 @@ export type OrderItemUncheckedUpdateInput = {
     packageGameId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     snapshotTitle?: Prisma.StringFieldUpdateOperationsInput | string;
     unitPriceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: Prisma.IntFieldUpdateOperationsInput | number;
 };
 export type OrderItemCreateManyInput = {
     id?: string;
@@ -216,11 +236,13 @@ export type OrderItemCreateManyInput = {
     packageGameId?: string | null;
     snapshotTitle: string;
     unitPriceSnapshot: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: number;
 };
 export type OrderItemUpdateManyMutationInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     snapshotTitle?: Prisma.StringFieldUpdateOperationsInput | string;
     unitPriceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: Prisma.IntFieldUpdateOperationsInput | number;
 };
 export type OrderItemUncheckedUpdateManyInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -229,6 +251,7 @@ export type OrderItemUncheckedUpdateManyInput = {
     packageGameId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     snapshotTitle?: Prisma.StringFieldUpdateOperationsInput | string;
     unitPriceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: Prisma.IntFieldUpdateOperationsInput | number;
 };
 export type OrderItemListRelationFilter = {
     every?: Prisma.OrderItemWhereInput;
@@ -245,9 +268,11 @@ export type OrderItemCountOrderByAggregateInput = {
     packageGameId?: Prisma.SortOrder;
     snapshotTitle?: Prisma.SortOrder;
     unitPriceSnapshot?: Prisma.SortOrder;
+    rentalWeeks?: Prisma.SortOrder;
 };
 export type OrderItemAvgOrderByAggregateInput = {
     unitPriceSnapshot?: Prisma.SortOrder;
+    rentalWeeks?: Prisma.SortOrder;
 };
 export type OrderItemMaxOrderByAggregateInput = {
     id?: Prisma.SortOrder;
@@ -256,6 +281,7 @@ export type OrderItemMaxOrderByAggregateInput = {
     packageGameId?: Prisma.SortOrder;
     snapshotTitle?: Prisma.SortOrder;
     unitPriceSnapshot?: Prisma.SortOrder;
+    rentalWeeks?: Prisma.SortOrder;
 };
 export type OrderItemMinOrderByAggregateInput = {
     id?: Prisma.SortOrder;
@@ -264,9 +290,11 @@ export type OrderItemMinOrderByAggregateInput = {
     packageGameId?: Prisma.SortOrder;
     snapshotTitle?: Prisma.SortOrder;
     unitPriceSnapshot?: Prisma.SortOrder;
+    rentalWeeks?: Prisma.SortOrder;
 };
 export type OrderItemSumOrderByAggregateInput = {
     unitPriceSnapshot?: Prisma.SortOrder;
+    rentalWeeks?: Prisma.SortOrder;
 };
 export type OrderItemCreateNestedManyWithoutProductInput = {
     create?: Prisma.XOR<Prisma.OrderItemCreateWithoutProductInput, Prisma.OrderItemUncheckedCreateWithoutProductInput> | Prisma.OrderItemCreateWithoutProductInput[] | Prisma.OrderItemUncheckedCreateWithoutProductInput[];
@@ -386,6 +414,7 @@ export type OrderItemCreateWithoutProductInput = {
     id?: string;
     snapshotTitle: string;
     unitPriceSnapshot: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: number;
     order: Prisma.OrderCreateNestedOneWithoutItemsInput;
     packageGame?: Prisma.PackageGameCreateNestedOneWithoutOrderItemsInput;
 };
@@ -395,6 +424,7 @@ export type OrderItemUncheckedCreateWithoutProductInput = {
     packageGameId?: string | null;
     snapshotTitle: string;
     unitPriceSnapshot: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: number;
 };
 export type OrderItemCreateOrConnectWithoutProductInput = {
     where: Prisma.OrderItemWhereUniqueInput;
@@ -427,11 +457,13 @@ export type OrderItemScalarWhereInput = {
     packageGameId?: Prisma.UuidNullableFilter<"OrderItem"> | string | null;
     snapshotTitle?: Prisma.StringFilter<"OrderItem"> | string;
     unitPriceSnapshot?: Prisma.DecimalFilter<"OrderItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: Prisma.IntFilter<"OrderItem"> | number;
 };
 export type OrderItemCreateWithoutPackageGameInput = {
     id?: string;
     snapshotTitle: string;
     unitPriceSnapshot: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: number;
     order: Prisma.OrderCreateNestedOneWithoutItemsInput;
     product: Prisma.ProductCreateNestedOneWithoutOrderItemsInput;
 };
@@ -441,6 +473,7 @@ export type OrderItemUncheckedCreateWithoutPackageGameInput = {
     productId: string;
     snapshotTitle: string;
     unitPriceSnapshot: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: number;
 };
 export type OrderItemCreateOrConnectWithoutPackageGameInput = {
     where: Prisma.OrderItemWhereUniqueInput;
@@ -467,6 +500,7 @@ export type OrderItemCreateWithoutOrderInput = {
     id?: string;
     snapshotTitle: string;
     unitPriceSnapshot: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: number;
     product: Prisma.ProductCreateNestedOneWithoutOrderItemsInput;
     packageGame?: Prisma.PackageGameCreateNestedOneWithoutOrderItemsInput;
 };
@@ -476,6 +510,7 @@ export type OrderItemUncheckedCreateWithoutOrderInput = {
     packageGameId?: string | null;
     snapshotTitle: string;
     unitPriceSnapshot: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: number;
 };
 export type OrderItemCreateOrConnectWithoutOrderInput = {
     where: Prisma.OrderItemWhereUniqueInput;
@@ -504,11 +539,13 @@ export type OrderItemCreateManyProductInput = {
     packageGameId?: string | null;
     snapshotTitle: string;
     unitPriceSnapshot: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: number;
 };
 export type OrderItemUpdateWithoutProductInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     snapshotTitle?: Prisma.StringFieldUpdateOperationsInput | string;
     unitPriceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: Prisma.IntFieldUpdateOperationsInput | number;
     order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput;
     packageGame?: Prisma.PackageGameUpdateOneWithoutOrderItemsNestedInput;
 };
@@ -518,6 +555,7 @@ export type OrderItemUncheckedUpdateWithoutProductInput = {
     packageGameId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     snapshotTitle?: Prisma.StringFieldUpdateOperationsInput | string;
     unitPriceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: Prisma.IntFieldUpdateOperationsInput | number;
 };
 export type OrderItemUncheckedUpdateManyWithoutProductInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -525,6 +563,7 @@ export type OrderItemUncheckedUpdateManyWithoutProductInput = {
     packageGameId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     snapshotTitle?: Prisma.StringFieldUpdateOperationsInput | string;
     unitPriceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: Prisma.IntFieldUpdateOperationsInput | number;
 };
 export type OrderItemCreateManyPackageGameInput = {
     id?: string;
@@ -532,11 +571,13 @@ export type OrderItemCreateManyPackageGameInput = {
     productId: string;
     snapshotTitle: string;
     unitPriceSnapshot: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: number;
 };
 export type OrderItemUpdateWithoutPackageGameInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     snapshotTitle?: Prisma.StringFieldUpdateOperationsInput | string;
     unitPriceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: Prisma.IntFieldUpdateOperationsInput | number;
     order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput;
     product?: Prisma.ProductUpdateOneRequiredWithoutOrderItemsNestedInput;
 };
@@ -546,6 +587,7 @@ export type OrderItemUncheckedUpdateWithoutPackageGameInput = {
     productId?: Prisma.StringFieldUpdateOperationsInput | string;
     snapshotTitle?: Prisma.StringFieldUpdateOperationsInput | string;
     unitPriceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: Prisma.IntFieldUpdateOperationsInput | number;
 };
 export type OrderItemUncheckedUpdateManyWithoutPackageGameInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -553,6 +595,7 @@ export type OrderItemUncheckedUpdateManyWithoutPackageGameInput = {
     productId?: Prisma.StringFieldUpdateOperationsInput | string;
     snapshotTitle?: Prisma.StringFieldUpdateOperationsInput | string;
     unitPriceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: Prisma.IntFieldUpdateOperationsInput | number;
 };
 export type OrderItemCreateManyOrderInput = {
     id?: string;
@@ -560,11 +603,13 @@ export type OrderItemCreateManyOrderInput = {
     packageGameId?: string | null;
     snapshotTitle: string;
     unitPriceSnapshot: runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: number;
 };
 export type OrderItemUpdateWithoutOrderInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
     snapshotTitle?: Prisma.StringFieldUpdateOperationsInput | string;
     unitPriceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: Prisma.IntFieldUpdateOperationsInput | number;
     product?: Prisma.ProductUpdateOneRequiredWithoutOrderItemsNestedInput;
     packageGame?: Prisma.PackageGameUpdateOneWithoutOrderItemsNestedInput;
 };
@@ -574,6 +619,7 @@ export type OrderItemUncheckedUpdateWithoutOrderInput = {
     packageGameId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     snapshotTitle?: Prisma.StringFieldUpdateOperationsInput | string;
     unitPriceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: Prisma.IntFieldUpdateOperationsInput | number;
 };
 export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
     id?: Prisma.StringFieldUpdateOperationsInput | string;
@@ -581,6 +627,7 @@ export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
     packageGameId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
     snapshotTitle?: Prisma.StringFieldUpdateOperationsInput | string;
     unitPriceSnapshot?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string;
+    rentalWeeks?: Prisma.IntFieldUpdateOperationsInput | number;
 };
 export type OrderItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
     id?: boolean;
@@ -589,6 +636,7 @@ export type OrderItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
     packageGameId?: boolean;
     snapshotTitle?: boolean;
     unitPriceSnapshot?: boolean;
+    rentalWeeks?: boolean;
     order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>;
     product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>;
     packageGame?: boolean | Prisma.OrderItem$packageGameArgs<ExtArgs>;
@@ -600,6 +648,7 @@ export type OrderItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
     packageGameId?: boolean;
     snapshotTitle?: boolean;
     unitPriceSnapshot?: boolean;
+    rentalWeeks?: boolean;
     order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>;
     product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>;
     packageGame?: boolean | Prisma.OrderItem$packageGameArgs<ExtArgs>;
@@ -611,6 +660,7 @@ export type OrderItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
     packageGameId?: boolean;
     snapshotTitle?: boolean;
     unitPriceSnapshot?: boolean;
+    rentalWeeks?: boolean;
     order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>;
     product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>;
     packageGame?: boolean | Prisma.OrderItem$packageGameArgs<ExtArgs>;
@@ -622,8 +672,9 @@ export type OrderItemSelectScalar = {
     packageGameId?: boolean;
     snapshotTitle?: boolean;
     unitPriceSnapshot?: boolean;
+    rentalWeeks?: boolean;
 };
-export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "productId" | "packageGameId" | "snapshotTitle" | "unitPriceSnapshot", ExtArgs["result"]["orderItem"]>;
+export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "productId" | "packageGameId" | "snapshotTitle" | "unitPriceSnapshot" | "rentalWeeks", ExtArgs["result"]["orderItem"]>;
 export type OrderItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>;
     product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>;
@@ -653,6 +704,7 @@ export type $OrderItemPayload<ExtArgs extends runtime.Types.Extensions.InternalA
         packageGameId: string | null;
         snapshotTitle: string;
         unitPriceSnapshot: runtime.Decimal;
+        rentalWeeks: number;
     }, ExtArgs["result"]["orderItem"]>;
     composites: {};
 };
@@ -719,6 +771,7 @@ export interface OrderItemFieldRefs {
     readonly packageGameId: Prisma.FieldRef<"OrderItem", 'String'>;
     readonly snapshotTitle: Prisma.FieldRef<"OrderItem", 'String'>;
     readonly unitPriceSnapshot: Prisma.FieldRef<"OrderItem", 'Decimal'>;
+    readonly rentalWeeks: Prisma.FieldRef<"OrderItem", 'Int'>;
 }
 export type OrderItemFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
     select?: Prisma.OrderItemSelect<ExtArgs> | null;

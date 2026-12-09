@@ -34,6 +34,8 @@ export declare class OrdersService {
                 title: string;
                 type: import("../generated/prisma/enums.js").OrderType;
                 unitPrice: number;
+                rentalWeeks: number;
+                lineTotal: number;
                 cover: string | null;
             }[];
         }[];
@@ -65,6 +67,8 @@ export declare class OrdersService {
             title: string;
             type: import("../generated/prisma/enums.js").OrderType;
             unitPrice: number;
+            rentalWeeks: number;
+            lineTotal: number;
             cover: string | null;
         }[];
     }>>;
@@ -95,6 +99,8 @@ export declare class OrdersService {
             title: string;
             type: import("../generated/prisma/enums.js").OrderType;
             unitPrice: number;
+            rentalWeeks: number;
+            lineTotal: number;
             cover: string | null;
         }[];
     }>;
@@ -155,6 +161,8 @@ export declare class OrdersService {
             title: string;
             type: import("../generated/prisma/enums.js").OrderType;
             unitPrice: number;
+            rentalWeeks: number;
+            lineTotal: number;
             cover: string | null;
         }[];
     }>;
@@ -192,6 +200,8 @@ export declare class OrdersService {
             title: string;
             type: import("../generated/prisma/enums.js").OrderType;
             unitPrice: number;
+            rentalWeeks: number;
+            lineTotal: number;
             cover: string | null;
         }[];
     }>>;
@@ -229,6 +239,8 @@ export declare class OrdersService {
             title: string;
             type: import("../generated/prisma/enums.js").OrderType;
             unitPrice: number;
+            rentalWeeks: number;
+            lineTotal: number;
             cover: string | null;
         }[];
     }>;
@@ -266,6 +278,8 @@ export declare class OrdersService {
             title: string;
             type: import("../generated/prisma/enums.js").OrderType;
             unitPrice: number;
+            rentalWeeks: number;
+            lineTotal: number;
             cover: string | null;
         }[];
     }>;

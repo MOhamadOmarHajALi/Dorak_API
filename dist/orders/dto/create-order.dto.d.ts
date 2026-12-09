@@ -3,6 +3,7 @@ import { PaginationDto } from '../../common/dto/pagination.dto.js';
 export declare class CartItemDto {
     productId: string;
     type: OrderType;
+    rentalWeeks?: number;
 }
 export declare class QuoteDto {
     items: CartItemDto[];

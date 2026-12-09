@@ -16,6 +16,7 @@ export const ORDER_INCLUDE = {
             packageGameId: true,
             snapshotTitle: true,
             unitPriceSnapshot: true,
+            rentalWeeks: true,
             product: {
                 select: {
                     slug: true,
@@ -90,6 +91,8 @@ export function toOrderView(order) {
             title: item.snapshotTitle,
             type: order.orderType,
             unitPrice: n(item.unitPriceSnapshot),
+            rentalWeeks: item.rentalWeeks,
+            lineTotal: Math.round(n(item.unitPriceSnapshot) * item.rentalWeeks * 100) / 100,
             cover: cover(item.product.images),
         })),
     };

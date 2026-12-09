@@ -6,7 +6,7 @@ export declare class GovernoratesController {
     list(): {
         key: string;
         nameAr: "حلب" | "دمشق" | "اللاذقية" | "حمص";
-        deliveryFee: 15000 | 20000;
+        deliveryFee: 200 | 150;
         isActive: boolean;
     }[];
 }
@@ -21,13 +21,15 @@ export declare class CartController {
             productType: import("../generated/prisma/enums.js").ProductType;
             type: import("../generated/prisma/enums.js").OrderType;
             unitPrice: number;
+            rentalWeeks: number;
+            lineTotal: any;
             cover: string | number | boolean | import("@prisma/client/runtime/client").JsonObject | import("@prisma/client/runtime/client").JsonArray | null;
         }[];
         issues: import("./cart.rules.js").CartIssue[];
         rentSubtotal: number;
         buySubtotal: number;
         subtotal: number;
-        deliveryFee: 15000 | 20000 | null;
+        deliveryFee: 200 | 150 | null;
         grandTotal: number | null;
         canCheckout: boolean;
     }>;
@@ -63,6 +65,8 @@ export declare class OrdersController {
                 title: string;
                 type: import("../generated/prisma/enums.js").OrderType;
                 unitPrice: number;
+                rentalWeeks: number;
+                lineTotal: number;
                 cover: string | null;
             }[];
         }[];
@@ -94,6 +98,8 @@ export declare class OrdersController {
             title: string;
             type: import("../generated/prisma/enums.js").OrderType;
             unitPrice: number;
+            rentalWeeks: number;
+            lineTotal: number;
             cover: string | null;
         }[];
     }>>;
@@ -124,6 +130,8 @@ export declare class OrdersController {
             title: string;
             type: import("../generated/prisma/enums.js").OrderType;
             unitPrice: number;
+            rentalWeeks: number;
+            lineTotal: number;
             cover: string | null;
         }[];
     }>;
@@ -183,6 +191,8 @@ export declare class OrdersController {
             title: string;
             type: import("../generated/prisma/enums.js").OrderType;
             unitPrice: number;
+            rentalWeeks: number;
+            lineTotal: number;
             cover: string | null;
         }[];
     }>;
@@ -224,6 +234,8 @@ export declare class AdminOrdersController {
             title: string;
             type: import("../generated/prisma/enums.js").OrderType;
             unitPrice: number;
+            rentalWeeks: number;
+            lineTotal: number;
             cover: string | null;
         }[];
     }>>;
@@ -261,6 +273,8 @@ export declare class AdminOrdersController {
             title: string;
             type: import("../generated/prisma/enums.js").OrderType;
             unitPrice: number;
+            rentalWeeks: number;
+            lineTotal: number;
             cover: string | null;
         }[];
     }>;
@@ -298,6 +312,8 @@ export declare class AdminOrdersController {
             title: string;
             type: import("../generated/prisma/enums.js").OrderType;
             unitPrice: number;
+            rentalWeeks: number;
+            lineTotal: number;
             cover: string | null;
         }[];
     }>;

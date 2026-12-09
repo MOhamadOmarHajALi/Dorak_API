@@ -12,6 +12,7 @@ export declare const ORDER_INCLUDE: {
             packageGameId: true;
             snapshotTitle: true;
             unitPriceSnapshot: true;
+            rentalWeeks: true;
             product: {
                 select: {
                     slug: true;
@@ -51,6 +52,7 @@ export declare const ADMIN_INCLUDE: {
             packageGameId: true;
             snapshotTitle: true;
             unitPriceSnapshot: true;
+            rentalWeeks: true;
             product: {
                 select: {
                     slug: true;
@@ -103,6 +105,8 @@ export declare function toOrderView(order: OrderRow): {
         title: string;
         type: import("../generated/prisma/enums.js").OrderType;
         unitPrice: number;
+        rentalWeeks: number;
+        lineTotal: number;
         cover: string | null;
     }[];
 };
@@ -140,6 +144,8 @@ export declare function toAdminView(order: AdminRow): {
         title: string;
         type: import("../generated/prisma/enums.js").OrderType;
         unitPrice: number;
+        rentalWeeks: number;
+        lineTotal: number;
         cover: string | null;
     }[];
 };

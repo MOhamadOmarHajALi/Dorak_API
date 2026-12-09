@@ -136,7 +136,8 @@ export const OrderItemScalarFieldEnum = {
     productId: 'productId',
     packageGameId: 'packageGameId',
     snapshotTitle: 'snapshotTitle',
-    unitPriceSnapshot: 'unitPriceSnapshot'
+    unitPriceSnapshot: 'unitPriceSnapshot',
+    rentalWeeks: 'rentalWeeks'
 };
 export const EventRequestScalarFieldEnum = {
     id: 'id',

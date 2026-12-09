@@ -131,7 +131,7 @@ let OrdersService = class OrdersService {
                 const group = lines.filter(line => line.type === type);
                 if (group.length === 0)
                     continue;
-                const subtotal = group.reduce((total, line) => total.add(line.unitPrice), zero);
+                const subtotal = group.reduce((total, line) => total.add(line.lineTotal), zero);
                 const deliveryFee = deliveryUsed ? zero : delivery;
                 deliveryUsed = true;
                 const grandTotal = subtotal.add(deliveryFee);
@@ -154,6 +154,7 @@ let OrdersService = class OrdersService {
                                 productId: line.product.id,
                                 snapshotTitle: line.product.name,
                                 unitPriceSnapshot: line.unitPrice,
+                                rentalWeeks: line.weeks,
                             })),
                         },
                     },

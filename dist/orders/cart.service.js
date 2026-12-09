@@ -37,7 +37,7 @@ let CartService = class CartService {
         const validItems = lines.filter(line => !badIds.has(line.product.id));
         const rentSubtotal = validItems
             .filter(item => item.type === 'rent')
-            .reduce((total, item) => total.add(item.unitPrice), new Prisma.Decimal(0))
+            .reduce((total, item) => total.add(item.lineTotal), new Prisma.Decimal(0))
             .toNumber();
         const buySubtotal = validItems
             .filter(item => item.type === 'buy')
@@ -55,9 +55,11 @@ let CartService = class CartService {
             productType: line.product.productType,
             type: line.type,
             unitPrice: line.unitPrice.toNumber(),
+            rentalWeeks: line.weeks,
+            lineTotal: line.lineTotal.toNumber(),
             cover: Array.isArray(line.product.images)
                 ? (line.product.images[0] ?? null)
-                : null
+                : null,
         }));
         return {
             items,

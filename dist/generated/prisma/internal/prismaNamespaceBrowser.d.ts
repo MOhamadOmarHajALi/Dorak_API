@@ -132,6 +132,7 @@ export declare const OrderItemScalarFieldEnum: {
     readonly packageGameId: "packageGameId";
     readonly snapshotTitle: "snapshotTitle";
     readonly unitPriceSnapshot: "unitPriceSnapshot";
+    readonly rentalWeeks: "rentalWeeks";
 };
 export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof typeof OrderItemScalarFieldEnum];
 export declare const EventRequestScalarFieldEnum: {
